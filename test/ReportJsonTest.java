@@ -1,3 +1,4 @@
+import ru.rolyc.sadhana.MiniJson;
 import ru.rolyc.sadhana.Report;
 import ru.rolyc.sadhana.ReportJson;
 
@@ -20,6 +21,7 @@ public class ReportJsonTest {
         testTolerantTypes();
         testBrokenJson();
         testEscapes();
+        testAuditRegressions();
 
         System.out.println("\n=== passed: " + passed + ", failed: " + failed + " ===");
         if (failed > 0) System.exit(1);
@@ -150,6 +152,19 @@ public class ReportJsonTest {
         // unicode-escape в файле тоже должно разбирать
         List<Report> u = ReportJson.fromJson("{\"reports\":[{\"date\":\"2026-05-06\",\"notes\":\"\\u0915\\u0943\"}]}");
         check("escapes: \\u разобран", "कृ".equals(u.get(0).notes));
+    }
+
+    static void testAuditRegressions() {
+        check("невозможная дата", !ReportJson.isIsoDate("2026-02-30") && !ReportJson.isIsoDate("2026-04-31"));
+        check("високосный год", ReportJson.isIsoDate("2024-02-29") && !ReportJson.isIsoDate("1900-02-29") && ReportJson.isIsoDate("2000-02-29"));
+        check("нулевой год", !ReportJson.isIsoDate("0000-01-01"));
+        Report r = ReportJson.fromJson("{\"date\":\"2026-01-01\",\"rounds\":99999,\"reading_min\":99999,\"updated_at\":9007199254740993}").get(0);
+        check("пределы импорта", r.rounds == 999 && r.readingMin == 1440);
+        check("точный timestamp", r.updatedAt == 9007199254740993L);
+        for (String bad : new String[]{"01", "1.", "1e", "[\"line\nbreak\"]"}) {
+            try { MiniJson.parse(bad); check("отклонить JSON: " + bad, false); }
+            catch (IllegalArgumentException expected) { check("отклонить JSON: " + bad, true); }
+        }
     }
 
     // ---------- helpers ----------

@@ -485,13 +485,14 @@ public class MainActivity extends Activity {
         Calendar border = Calendar.getInstance();
         border.add(Calendar.DAY_OF_YEAR, -6);
         String borderIso = iso.format(border.getTime());
+        String todayIso = today();
 
         int week = 0;
         int weekRounds = 0;
         int weekWake = 0;
         for (int i = 0; i < reports.size(); i++) {
             Report r = reports.get(i);
-            if (r.date.compareTo(borderIso) >= 0) {
+            if (r.date.compareTo(borderIso) >= 0 && r.date.compareTo(todayIso) <= 0) {
                 week++;
                 weekRounds += r.rounds;
                 if (r.wakeEarly) weekWake++;
@@ -580,43 +581,45 @@ public class MainActivity extends Activity {
     }
 
     private void doImport(Uri uri) {
-        String text;
-        try {
-            text = readAll(uri);
-        } catch (Exception e) {
-            showError("Не удалось прочитать файл: " + e.getMessage());
-            return;
-        }
-        List<Report> imported;
-        try {
-            imported = ReportJson.fromJson(text);
-        } catch (IllegalArgumentException e) {
-            showError("Файл не распознан.\n" + e.getMessage());
-            return;
-        } catch (RuntimeException e) {
-            showError("Файл повреждён: " + e.getMessage());
-            return;
-        }
-
-        int added = 0;
-        int updated = 0;
-        int skipped = 0;
-        for (int i = 0; i < imported.size(); i++) {
-            Report r = imported.get(i);
-            if (r.updatedAt <= 0) r.updatedAt = System.currentTimeMillis();
-            String res = db.importOne(r);
-            if ("new".equals(res)) added++;
-            else if ("updated".equals(res)) updated++;
-            else skipped++;
-        }
-        refresh();
-        new AlertDialog.Builder(this)
-                .setTitle("Импорт завершён")
-                .setMessage("Добавлено: " + added + "\nОбновлено: " + updated
-                        + "\nПропущено (локальная запись свежее): " + skipped
-                        + "\n\nВсего в базе: " + db.count())
-                .setPositiveButton("ОК", null)
-                .show();
+        final AlertDialog progress = new AlertDialog.Builder(this)
+                .setTitle("Импорт")
+                .setMessage("Чтение и сохранение отчётов…")
+                .setCancelable(false).create();
+        progress.show();
+        final ReportsDb importDb = new ReportsDb(getApplicationContext());
+        new Thread(new Runnable() {
+            @Override public void run() {
+                int[] counts = null;
+                String error = null;
+                try {
+                    List<Report> reports = ReportJson.fromJson(readAll(uri));
+                    counts = importDb.importAll(reports);
+                } catch (Exception e) {
+                    error = "Не удалось импортировать файл: " + e.getMessage();
+                } finally {
+                    importDb.close();
+                }
+                final int[] result = counts;
+                final String failure = error;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (isFinishing() || isDestroyed()) return;
+                        progress.dismiss();
+                        refresh();
+                        if (failure != null) {
+                            showError(failure);
+                            return;
+                        }
+                        new AlertDialog.Builder(MainActivity.this)
+                                .setTitle("Импорт завершён")
+                                .setMessage("Добавлено: " + result[0] + "\nОбновлено: " + result[1]
+                                        + "\nПропущено (локальная запись свежее): " + result[2]
+                                        + "\n\nВсего в базе: " + db.count())
+                                .setPositiveButton("ОК", null).show();
+                    }
+                });
+            }
+        }, "sadhana-import").start();
     }
 
     private String readAll(Uri uri) throws IOException {

@@ -50,7 +50,13 @@ public class EditActivity extends Activity {
         db = new ReportsDb(this);
         String extra = getIntent().getStringExtra(EXTRA_DATE);
         date = (extra != null && ReportJson.isIsoDate(extra)) ? extra : iso.format(new Date());
-        originalDate = date;
+        if (savedInstanceState != null) {
+            date = savedInstanceState.getString("selectedDate", date);
+            originalDate = savedInstanceState.getString("originalDate", date);
+            editingExisting = savedInstanceState.getBoolean("editingExisting");
+        } else {
+            originalDate = date;
+        }
 
         dateView = (TextView) findViewById(R.id.editDate);
         inRounds = (EditText) findViewById(R.id.inRounds);
@@ -97,10 +103,26 @@ public class EditActivity extends Activity {
 
         wireRoundsButtons();
 
-        load();
+        if (savedInstanceState == null) {
+            editingExisting = db.byDate(originalDate) != null;
+            load();
+        } else {
+            btnDelete.setVisibility(editingExisting ? View.VISIBLE : View.GONE);
+            updateDateLabel();
+        }
     }
 
-    /** Кнопки вокруг поля кругов: работают даже если клавиатура ввела что-то странное. */
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("selectedDate", date);
+        out.putString("originalDate", originalDate);
+        out.putBoolean("editingExisting", editingExisting);
+    }
+
+    private boolean editingExisting;
+
+    /** Кнопки вокруг поля кругов. */
     private void wireRoundsButtons() {
         Button minus = (Button) findViewById(R.id.btnRoundsMinus);
         minus.setOnClickListener(new View.OnClickListener() {
@@ -228,7 +250,13 @@ public class EditActivity extends Activity {
 
     private void persist(Report r) {
         r.updatedAt = System.currentTimeMillis();
-        db.upsert(r);
+        try {
+            db.saveReport(r, editingExisting ? originalDate : null);
+        } catch (RuntimeException e) {
+            new AlertDialog.Builder(this).setTitle("Не удалось сохранить")
+                    .setMessage(e.getMessage()).setPositiveButton("ОК", null).show();
+            return;
+        }
 
         // Проверяем не форму, а то, что реально легло в базу.
         Report stored = db.byDate(r.date);
@@ -265,12 +293,12 @@ public class EditActivity extends Activity {
     private void confirmDelete() {
         new AlertDialog.Builder(this)
                 .setTitle("Удалить отчёт?")
-                .setMessage(human.format(parseIso(date)))
+                .setMessage(human.format(parseIso(originalDate)))
                 .setNegativeButton("Отмена", null)
                 .setPositiveButton("Удалить", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        db.delete(date);
+                        db.delete(originalDate);
                         finish();
                     }
                 })

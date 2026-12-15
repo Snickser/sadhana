@@ -31,7 +31,7 @@ public class NumTest {
     static void junk() {
         check("\"16.\" → 16", Num.parse("16.") == 16);
         check("\"16,\" → 16", Num.parse("16,") == 16);
-        check("\"-5\" → 5 (знак отброшен)", Num.parse("-5") == 5);
+        check("отрицательное → 0", Num.parse("-5") == 0);
         check("буквы → 0", Num.parse("abc") == 0);
         check("\"1a6\" → 16", Num.parse("1a6") == 16);
         check("эмодзи → 0", Num.parse("🙏") == 0);

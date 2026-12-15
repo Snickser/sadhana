@@ -122,8 +122,8 @@ public final class ReportJson {
         r.service = strOf(m, "service", "");
         r.notes = strOf(m, "notes", "");
         r.updatedAt = longOf(m, "updated_at", longOf(m, "updatedAt", 0L));
-        if (r.rounds < 0) r.rounds = 0;
-        if (r.readingMin < 0) r.readingMin = 0;
+        r.rounds = Num.clamp(r.rounds, 0, Num.MAX_ROUNDS);
+        r.readingMin = Num.clamp(r.readingMin, 0, Num.MAX_MINUTES);
         return r;
     }
 
@@ -139,12 +139,21 @@ public final class ReportJson {
         }
         int m = Integer.parseInt(s.substring(5, 7));
         int d = Integer.parseInt(s.substring(8, 10));
-        return m >= 1 && m <= 12 && d >= 1 && d <= 31;
+        int y = Integer.parseInt(s.substring(0, 4));
+        if (y < 1 || m < 1 || m > 12 || d < 1) return false;
+        int[] lengths = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        if (y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)) lengths[1] = 29;
+        return d <= lengths[m - 1];
     }
 
     private static int intOf(Map<?, ?> m, String key, int def) {
         Object v = m.get(key);
-        if (v instanceof Double) return (int) Math.round(((Double) v).doubleValue());
+        if (v instanceof Number) {
+            double n = ((Number) v).doubleValue();
+            if (n >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
+            if (n <= Integer.MIN_VALUE) return Integer.MIN_VALUE;
+            return (int) Math.round(n);
+        }
         if (v instanceof String) {
             try {
                 return Integer.parseInt(((String) v).trim());
@@ -158,7 +167,7 @@ public final class ReportJson {
 
     private static long longOf(Map<?, ?> m, String key, long def) {
         Object v = m.get(key);
-        if (v instanceof Double) return ((Double) v).longValue();
+        if (v instanceof Number) return ((Number) v).longValue();
         if (v instanceof String) {
             try {
                 return Long.parseLong(((String) v).trim());
@@ -172,7 +181,7 @@ public final class ReportJson {
     private static boolean boolOf(Map<?, ?> m, String key, boolean def) {
         Object v = m.get(key);
         if (v instanceof Boolean) return ((Boolean) v).booleanValue();
-        if (v instanceof Double) return ((Double) v).doubleValue() != 0d;
+        if (v instanceof Number) return ((Number) v).doubleValue() != 0d;
         if (v instanceof String) {
             String s = ((String) v).trim().toLowerCase();
             return s.equals("true") || s.equals("1") || s.equals("да") || s.equals("yes");
@@ -183,7 +192,7 @@ public final class ReportJson {
     private static String strOf(Map<?, ?> m, String key, String def) {
         Object v = m.get(key);
         if (v instanceof String) return (String) v;
-        if (v instanceof Double || v instanceof Boolean) return String.valueOf(v);
+        if (v instanceof Number || v instanceof Boolean) return String.valueOf(v);
         return def;
     }
 }

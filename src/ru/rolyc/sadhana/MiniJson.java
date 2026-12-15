@@ -9,7 +9,7 @@ import java.util.Map;
  * Минимальный JSON: писатель + разборщик. Без внешних зависимостей и без android.util,
  * чтобы класс компилировался и тестировался на обычной JVM.
  *
- * parse() возвращает: LinkedHashMap<String,Object> | ArrayList<Object> | String | Double | Boolean | null
+ * parse() возвращает: LinkedHashMap<String,Object> | ArrayList<Object> | String | Number | Boolean | null
  */
 public final class MiniJson {
 
@@ -151,6 +151,7 @@ public final class MiniJson {
                 if (eof()) throw err("строка не закрыта");
                 char c = s.charAt(i++);
                 if (c == '"') return sb.toString();
+                if (c < 0x20) throw err("неэкранированный управляющий символ");
                 if (c != '\\') { sb.append(c); continue; }
                 if (eof()) throw err("незавершённый escape");
                 char e = s.charAt(i++);
@@ -179,20 +180,40 @@ public final class MiniJson {
             }
         }
 
-        Double number() {
+        Number number() {
             int start = i;
-            if (!eof() && s.charAt(i) == '-') i++;
-            while (!eof()) {
-                char c = s.charAt(i);
-                if ((c >= '0' && c <= '9') || c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-') i++;
-                else break;
+            if (s.charAt(i) == '-') i++;
+            if (eof()) throw err("плохое число");
+            if (s.charAt(i) == '0') i++;
+            else {
+                if (s.charAt(i) < '1' || s.charAt(i) > '9') throw err("плохое число");
+                while (!eof() && digit(s.charAt(i))) i++;
+            }
+            boolean decimal = false;
+            if (!eof() && s.charAt(i) == '.') {
+                decimal = true; i++;
+                if (eof() || !digit(s.charAt(i))) throw err("плохая дробная часть");
+                while (!eof() && digit(s.charAt(i))) i++;
+            }
+            if (!eof() && (s.charAt(i) == 'e' || s.charAt(i) == 'E')) {
+                decimal = true; i++;
+                if (!eof() && (s.charAt(i) == '+' || s.charAt(i) == '-')) i++;
+                if (eof() || !digit(s.charAt(i))) throw err("плохой показатель степени");
+                while (!eof() && digit(s.charAt(i))) i++;
             }
             String num = s.substring(start, i);
             try {
-                return Double.valueOf(num);
+                if (!decimal) {
+                    try { return Long.valueOf(num); } catch (NumberFormatException ignored) { }
+                }
+                double value = Double.parseDouble(num);
+                if (Double.isInfinite(value) || Double.isNaN(value)) throw err("число вне диапазона");
+                return Double.valueOf(value);
             } catch (NumberFormatException ex) {
                 throw err("плохое число: " + num);
             }
         }
+
+        boolean digit(char c) { return c >= '0' && c <= '9'; }
     }
 }

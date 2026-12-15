@@ -98,7 +98,22 @@ public class ReportsDb extends SQLiteOpenHelper {
         cv.put("service", r.service == null ? "" : r.service);
         cv.put("notes", r.notes == null ? "" : r.notes);
         cv.put("updated_at", r.updatedAt);
-        getWritableDatabase().insertWithOnConflict(TABLE, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+        long id = getWritableDatabase().insertWithOnConflict(TABLE, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+        if (id == -1) throw new IllegalStateException("Не удалось записать отчёт в базу");
+    }
+
+    /** Сохранение и перенос на другую дату — одной транзакцией. */
+    public void saveReport(Report r, String sourceDate) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            upsert(r);
+            if (byDate(r.date) == null) throw new IllegalStateException("Запись не сохранена");
+            if (sourceDate != null && !sourceDate.equals(r.date)) delete(sourceDate);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     /**
@@ -118,6 +133,26 @@ public class ReportsDb extends SQLiteOpenHelper {
         }
         upsert(r);
         return "updated";
+    }
+
+    /** Импорт целиком или откат при ошибке. */
+    public int[] importAll(List<Report> reports) {
+        SQLiteDatabase db = getWritableDatabase();
+        int[] counts = new int[3];
+        db.beginTransaction();
+        try {
+            for (Report r : reports) {
+                if (r.updatedAt <= 0) r.updatedAt = System.currentTimeMillis();
+                String result = importOne(r);
+                if ("new".equals(result)) counts[0]++;
+                else if ("updated".equals(result)) counts[1]++;
+                else counts[2]++;
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return counts;
     }
 
     public void delete(String date) {

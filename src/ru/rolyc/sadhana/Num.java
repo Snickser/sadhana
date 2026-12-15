@@ -18,6 +18,8 @@ public final class Num {
     /** Все цифры из строки, в порядке появления. Пустая строка или мусор → 0. */
     public static int parse(String raw) {
         if (raw == null) return 0;
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("-") || trimmed.startsWith("−")) return 0;
         StringBuilder digits = new StringBuilder();
         for (int i = 0; i < raw.length(); i++) {
             int d = digitValue(raw.charAt(i));
