@@ -63,7 +63,7 @@ public class StatsActivity extends Activity {
         StatsData d = StatsData.build(db.all(), StatsData.todayIso(), period);
 
         chartRounds.setData(d.rounds, d.labels, d.present, Report.TARGET_ROUNDS,
-                "Круги джапы", "цель " + Report.TARGET_ROUNDS);
+                "Круги джапы", "");
         chartPoints.setData(d.points, d.labels, d.present, 5,
                 "Регулярные пункты", "из 5");
         chartReading.setData(d.readingMin, d.labels, d.present, 0,
