@@ -262,6 +262,17 @@
             android:layout_marginTop="6dp">
 
             <Button
+                android:id="@+id/btnRead0"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:text="0"
+                android:textSize="13sp"
+                android:backgroundTint="@color/gold_pale"
+                android:textColor="@color/ink_soft" />
+
+            <Button
                 android:id="@+id/btnRead15"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
