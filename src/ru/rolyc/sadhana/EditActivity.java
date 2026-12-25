@@ -159,11 +159,6 @@ public class EditActivity extends Activity {
         minus.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { stepReading(-1); }
         });
-        View plus = findViewById(R.id.btnReadingPlus);
-        plus.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { stepReading(1); }
-        });
-
         int[] ids = {R.id.btnRead0, R.id.btnRead15, R.id.btnRead30, R.id.btnRead60, R.id.btnRead90, R.id.btnRead120};
         int[] values = {0, 15, 30, 60, 90, 120};
         for (int i = 0; i < ids.length; i++) {

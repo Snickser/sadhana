@@ -327,20 +327,6 @@
                 android:textSize="13sp"
                 android:backgroundTint="@color/gold_pale"
                 android:textColor="@color/ink_soft" />
-
-            <Button
-                android:id="@+id/btnReadingPlus"
-                android:layout_width="48dp"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="4dp"
-                android:minWidth="0dp"
-                android:paddingLeft="0dp"
-                android:paddingRight="0dp"
-                android:text="+"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:backgroundTint="@color/gold_pale"
-                android:textColor="@color/maroon" />
         </LinearLayout>
 
         <TextView
