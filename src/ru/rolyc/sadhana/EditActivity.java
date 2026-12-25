@@ -155,6 +155,15 @@ public class EditActivity extends Activity {
     }
 
     private void wireReadingButtons() {
+        View minus = findViewById(R.id.btnReadingMinus);
+        minus.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { stepReading(-1); }
+        });
+        View plus = findViewById(R.id.btnReadingPlus);
+        plus.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { stepReading(1); }
+        });
+
         int[] ids = {R.id.btnRead15, R.id.btnRead30, R.id.btnRead60, R.id.btnRead90, R.id.btnRead120};
         int[] values = {15, 30, 60, 90, 120};
         for (int i = 0; i < ids.length; i++) {
@@ -172,6 +181,11 @@ public class EditActivity extends Activity {
         int v = Num.clamp(value, 0, Num.MAX_MINUTES);
         inReading.setText(Num.field(v));
         inReading.setSelection(inReading.getText().length());
+    }
+
+    private void stepReading(int delta) {
+        int current = Num.minutes(inReading.getText().toString());
+        setReading(current + delta);
     }
 
     private void stepRounds(int delta) {

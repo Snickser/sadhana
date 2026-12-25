@@ -228,12 +228,27 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="6dp">
+            android:gravity="center_vertical"
+            android:layout_marginTop="4dp">
+
+            <Button
+                android:id="@+id/btnReadingMinus"
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:minWidth="0dp"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp"
+                android:text="−"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/gold_pale"
+                android:textColor="@color/maroon" />
 
             <Button
                 android:id="@+id/btnRead15"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
                 android:layout_weight="1"
                 android:text="15"
                 android:textSize="13sp"
@@ -284,6 +299,20 @@
                 android:textSize="13sp"
                 android:backgroundTint="@color/gold_pale"
                 android:textColor="@color/ink_soft" />
+
+            <Button
+                android:id="@+id/btnReadingPlus"
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:minWidth="0dp"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp"
+                android:text="+"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/gold_pale"
+                android:textColor="@color/maroon" />
         </LinearLayout>
 
         <TextView
