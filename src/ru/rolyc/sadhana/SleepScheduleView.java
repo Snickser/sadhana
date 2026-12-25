@@ -95,18 +95,18 @@ public class SleepScheduleView extends View {
         float plotW = Math.max(1f, right - left);
         float plotH = Math.max(1f, bottom - top);
 
-        // По умолчанию шкала от 21:00 до 09:00; если данные выходят за неё — расширяем.
+        // По умолчанию шкала от 20:00 до 08:00; если данные выходят за неё — расширяем.
         int minRel = 0;
         int maxRel = 720;
         for (int v : bedtime) {
             if (v < 0 || v >= 1440) continue;
-            int rel = relativeTo21(v);
+            int rel = relativeTo20(v);
             if (rel < minRel) minRel = rel;
             if (rel > maxRel) maxRel = rel;
         }
         for (int v : wake) {
             if (v < 0 || v >= 1440) continue;
-            int rel = relativeTo21(v);
+            int rel = relativeTo20(v);
             if (rel < minRel) minRel = rel;
             if (rel > maxRel) maxRel = rel;
         }
@@ -165,7 +165,7 @@ public class SleepScheduleView extends View {
                 continue;
             }
             float cx = left + slot * i + slot / 2f;
-            int rel = relativeTo21(v);
+            int rel = relativeTo20(v);
             float cy = bottom - plotH * (rel - minRel) / Math.max(1, maxRel - minRel);
             if (hasPrev) canvas.drawLine(prevX, prevY, cx, cy, linePaint);
             canvas.drawCircle(cx, cy, dotRadius, paint);
@@ -206,14 +206,14 @@ public class SleepScheduleView extends View {
         return false;
     }
 
-    /** Минуты относительно 21:00: 21:00 → 0, 09:00 → 720, 20:00 → -60. */
-    private int relativeTo21(int minuteOfDay) {
-        if (minuteOfDay >= 720) return minuteOfDay - 1260;
-        return minuteOfDay + 180;
+    /** Минуты относительно 20:00: 20:00 → 0, 08:00 → 720, 19:00 → -60. */
+    private int relativeTo20(int minuteOfDay) {
+        if (minuteOfDay >= 720) return minuteOfDay - 1200;
+        return minuteOfDay + 240;
     }
 
     private int clockFromRelative(int relativeMinutes) {
-        int minute = (relativeMinutes + 1260) % 1440;
+        int minute = (relativeMinutes + 1200) % 1440;
         return minute < 0 ? minute + 1440 : minute;
     }
 
