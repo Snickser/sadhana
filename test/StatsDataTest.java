@@ -17,6 +17,7 @@ public class StatsDataTest {
         streak();
         emptyInput();
         singleDay();
+        sleepSeries();
 
         System.out.println("\n=== passed: " + passed + ", failed: " + failed + " ===");
         if (failed > 0) System.exit(1);
@@ -116,6 +117,43 @@ public class StatsDataTest {
         StatsData d = StatsData.build(list, "2026-11-23", 1);
         check("период 1 день", d.days == 1 && d.isoDates[0].equals("2026-11-23"));
         check("один день: круги", d.rounds[0] == 16 && d.streak == 1);
+    }
+
+    static Report withSleep(String date, int bedtime, int wake) {
+        Report rep = new Report();
+        rep.date = date;
+        rep.bedtimeMinute = bedtime;
+        rep.wakeMinute = wake;
+        return rep;
+    }
+
+    static void sleepSeries() {
+        List<Report> list = new ArrayList<Report>();
+        list.add(withSleep("2026-11-20", 23 * 60 + 30, 6 * 60));
+        list.add(withSleep("2026-11-21", 30, 7 * 60));
+        Report noSleep = new Report();
+        noSleep.date = "2026-11-22";
+        noSleep.sleepEarly = true; // старая отметка не должна выдумывать время
+        list.add(noSleep);
+        list.add(withSleep("2026-11-23", 22 * 60 + 30, 5 * 60 + 30));
+
+        StatsData d = StatsData.build(list, "2026-11-23", 4);
+        check("сон: длительности по дням", d.sleepMin[0] == 390 && d.sleepMin[1] == 390
+                && d.sleepMin[2] == 0 && d.sleepMin[3] == 420);
+        check("сон: отбой по дням", d.bedtimeMinute[0] == 1410 && d.bedtimeMinute[1] == 30
+                && d.bedtimeMinute[2] == -1 && d.bedtimeMinute[3] == 1350);
+        check("сон: подъём по дням", d.wakeMinute[0] == 360 && d.wakeMinute[1] == 420
+                && d.wakeMinute[2] == -1 && d.wakeMinute[3] == 330);
+        check("сон: дней с длительностью 3", d.sleepDays == 3);
+        check("сон: средняя длительность 400", d.avgSleepMin == 400);
+        check("сон: средний отбой через полночь 23:30", d.avgBedtimeMinute == 1410);
+        check("сон: средний подъём 06:10", d.avgWakeMinute == 370);
+
+        StatsData empty = StatsData.build(new ArrayList<Report>(), "2026-11-23", 7);
+        check("сон: пустой вход без данных", empty.sleepDays == 0 && empty.avgSleepMin == 0
+                && empty.avgBedtimeMinute == -1 && empty.avgWakeMinute == -1);
+        check("сон: массивы без данных", empty.sleepMin[0] == 0
+                && empty.bedtimeMinute[0] == -1 && empty.wakeMinute[0] == -1);
     }
 
     static void check(String name, boolean ok) {

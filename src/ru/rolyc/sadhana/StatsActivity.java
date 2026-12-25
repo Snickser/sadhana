@@ -18,6 +18,8 @@ public class StatsActivity extends Activity {
     private BarChartView chartRounds;
     private BarChartView chartPoints;
     private BarChartView chartReading;
+    private BarChartView chartSleep;
+    private SleepScheduleView chartSleepSchedule;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +31,8 @@ public class StatsActivity extends Activity {
         chartRounds = (BarChartView) findViewById(R.id.chartRounds);
         chartPoints = (BarChartView) findViewById(R.id.chartPoints);
         chartReading = (BarChartView) findViewById(R.id.chartReading);
+        chartSleep = (BarChartView) findViewById(R.id.chartSleep);
+        chartSleepSchedule = (SleepScheduleView) findViewById(R.id.chartSleepSchedule);
 
         findViewById(R.id.btnStatsBack).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -66,6 +70,10 @@ public class StatsActivity extends Activity {
                 "Чтение, минут", "мин");
         chartPoints.setBarColor(0xFF4F6B3A);
         chartReading.setBarColor(0xFF2E6E6A);
+        chartSleep.setData(d.sleepMin, d.labels, d.present, 0,
+                "Сон, минут", "мин");
+        chartSleep.setBarColor(0xFF5B4A8B);
+        chartSleepSchedule.setData(d.bedtimeMinute, d.wakeMinute, d.labels, "Режим сна");
 
         highlightPeriodButtons();
 
@@ -82,7 +90,27 @@ public class StatsActivity extends Activity {
         sb.append("\nЛучший день: ").append(d.maxRounds).append(" круг.");
         sb.append("\nСредний балл пунктов: ").append(avgPoints).append(" из 5");
         sb.append("\nПодряд до сегодня: ").append(d.streak).append(" дн.");
+        if (d.sleepDays > 0) {
+            sb.append("\nСредний сон: ").append(formatDuration(d.avgSleepMin))
+                    .append(" · дней со сном ").append(d.sleepDays);
+        } else {
+            sb.append("\nСредний сон: —");
+        }
+        if (d.avgBedtimeMinute >= 0 || d.avgWakeMinute >= 0) {
+            sb.append("\nРежим сна:");
+            if (d.avgBedtimeMinute >= 0) sb.append(" отбой ").append(clockLabel(d.avgBedtimeMinute));
+            if (d.avgWakeMinute >= 0) sb.append(" · подъём ").append(clockLabel(d.avgWakeMinute));
+        }
         summary.setText(sb.toString());
+    }
+
+    private String formatDuration(int totalMinutes) {
+        return (totalMinutes / 60) + " ч "
+                + String.format(java.util.Locale.US, "%02d", totalMinutes % 60) + " мин";
+    }
+
+    private String clockLabel(int minuteOfDay) {
+        return String.format(java.util.Locale.US, "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60);
     }
 
     private void highlightPeriodButtons() {

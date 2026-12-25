@@ -2,6 +2,7 @@ package ru.rolyc.sadhana;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -23,6 +24,9 @@ public final class StatsData {
     public final int[] readingMin;     // чтение, минут
     public final int[] points;         // отмечено регулярных пунктов, 0..5
     public final boolean[] present;    // был ли отчёт за день
+    public final int[] sleepMin;       // сон, минут; 0 — нет данных
+    public final int[] bedtimeMinute;  // отбой, минуты от полуночи; -1 — нет данных
+    public final int[] wakeMinute;     // подъём, минуты от полуночи; -1 — нет данных
 
     public final int days;             // длина периода
     public final int daysFilled;       // сколько дней с отчётом
@@ -31,9 +35,14 @@ public final class StatsData {
     public final int maxRounds;        // лучший день по кругам
     public final int streak;           // сколько дней подряд заполнено до последнего дня
     public final int avgPoints10;      // средний балл пунктов ×10 (для дробного среднего)
+    public final int sleepDays;         // сколько дней с рассчитанной длительностью сна
+    public final int avgSleepMin;       // средняя длительность сна, минут; 0 — нет данных
+    public final int avgBedtimeMinute;  // средний отбой, минуты от полуночи; -1 — нет данных
+    public final int avgWakeMinute;     // средний подъём, минуты от полуночи; -1 — нет данных
 
     private StatsData(int days, String[] labels, String[] isoDates, int[] rounds,
-                      int[] readingMin, int[] points, boolean[] present) {
+                      int[] readingMin, int[] points, boolean[] present,
+                      int[] sleepMin, int[] bedtimeMinute, int[] wakeMinute) {
         this.days = days;
         this.labels = labels;
         this.isoDates = isoDates;
@@ -41,6 +50,9 @@ public final class StatsData {
         this.readingMin = readingMin;
         this.points = points;
         this.present = present;
+        this.sleepMin = sleepMin;
+        this.bedtimeMinute = bedtimeMinute;
+        this.wakeMinute = wakeMinute;
 
         int filled = 0;
         int sumRounds = 0;
@@ -66,6 +78,34 @@ public final class StatsData {
             else break;
         }
         this.streak = run;
+
+        int sleepFilled = 0;
+        int sumSleep = 0;
+        for (int i = 0; i < days; i++) {
+            if (present[i] && sleepMin[i] > 0) {
+                sleepFilled++;
+                sumSleep += sleepMin[i];
+            }
+        }
+        this.sleepDays = sleepFilled;
+        this.avgSleepMin = sleepFilled > 0 ? Math.round((float) sumSleep / sleepFilled) : 0;
+        this.avgBedtimeMinute = averageClock(bedtimeMinute);
+        this.avgWakeMinute = averageClock(wakeMinute);
+    }
+
+    /** Среднее время суток; смещение от полудня корректно усредняет отбой через полночь. */
+    private static int averageClock(int[] values) {
+        int sum = 0;
+        int count = 0;
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] < 0) continue;
+            int fromNoon = (values[i] - 720 + 1440) % 1440;
+            sum += fromNoon;
+            count++;
+        }
+        if (count == 0) return -1;
+        int avg = Math.round((float) sum / count) % 1440;
+        return (avg + 720) % 1440;
     }
 
     /**
@@ -91,6 +131,11 @@ public final class StatsData {
         int[] reading = new int[days];
         int[] points = new int[days];
         boolean[] present = new boolean[days];
+        int[] sleepMin = new int[days];
+        int[] bedtime = new int[days];
+        int[] wake = new int[days];
+        Arrays.fill(bedtime, -1);
+        Arrays.fill(wake, -1);
 
         Calendar c = Calendar.getInstance();
         c.setTime(end);
@@ -106,10 +151,15 @@ public final class StatsData {
                 rounds[i] = r.rounds;
                 reading[i] = r.readingMin;
                 points[i] = r.checkedCount();
+                int sleep = r.sleepDurationMinutes();
+                if (sleep > 0) sleepMin[i] = sleep;
+                if (r.bedtimeMinute >= 0 && r.bedtimeMinute < 1440) bedtime[i] = r.bedtimeMinute;
+                if (r.wakeMinute >= 0 && r.wakeMinute < 1440) wake[i] = r.wakeMinute;
             }
             c.add(Calendar.DAY_OF_YEAR, 1);
         }
-        return new StatsData(days, labels, isoDates, rounds, reading, points, present);
+        return new StatsData(days, labels, isoDates, rounds, reading, points, present,
+                sleepMin, bedtime, wake);
     }
 
     public static String todayIso() {
