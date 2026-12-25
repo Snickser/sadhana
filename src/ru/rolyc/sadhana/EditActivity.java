@@ -61,6 +61,7 @@ public class EditActivity extends Activity {
         dateView = (TextView) findViewById(R.id.editDate);
         inRounds = (EditText) findViewById(R.id.inRounds);
         inReading = (EditText) findViewById(R.id.inReading);
+        wireReadingButtons();
         inService = (EditText) findViewById(R.id.inService);
         inNotes = (EditText) findViewById(R.id.inNotes);
         cbWake = (CheckBox) findViewById(R.id.cbWake);
@@ -153,6 +154,26 @@ public class EditActivity extends Activity {
         }
     }
 
+    private void wireReadingButtons() {
+        int[] ids = {R.id.btnRead15, R.id.btnRead30, R.id.btnRead60, R.id.btnRead90, R.id.btnRead120};
+        int[] values = {15, 30, 60, 90, 120};
+        for (int i = 0; i < ids.length; i++) {
+            final int value = values[i];
+            findViewById(ids[i]).setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    setReading(value);
+                }
+            });
+        }
+    }
+
+    private void setReading(int value) {
+        int v = Num.clamp(value, 0, Num.MAX_MINUTES);
+        inReading.setText(Num.field(v));
+        inReading.setSelection(inReading.getText().length());
+    }
+
     private void stepRounds(int delta) {
         setRounds(Num.rounds(inRounds.getText().toString()) + delta);
     }
@@ -179,7 +200,7 @@ public class EditActivity extends Activity {
             } else {
                 // Самый первый отчёт: подставляем цель по кругам, чтобы «пусто» не значило 0.
                 inRounds.setText(String.valueOf(Report.TARGET_ROUNDS));
-                inReading.setText("");
+                inReading.setText("60");
                 cbWake.setChecked(false);
                 cbSleep.setChecked(false);
                 cbArati.setChecked(false);
