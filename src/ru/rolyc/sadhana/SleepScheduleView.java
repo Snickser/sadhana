@@ -50,7 +50,7 @@ public class SleepScheduleView extends View {
         titlePaint.setColor(0xFF6B1F1F);
         titlePaint.setTextSize(sp(13));
         titlePaint.setFakeBoldText(true);
-        linePaint.setStrokeWidth(dp(1.2f));
+        linePaint.setStrokeWidth(dp(1.6f));
         linePaint.setStyle(Paint.Style.STROKE);
     }
 
@@ -134,7 +134,8 @@ public class SleepScheduleView extends View {
         for (int i = 0; i < values.length; i++) {
             int v = values[i];
             if (v < 0 || v >= 1440) {
-                hasPrev = false;
+                // Пропущенный день не рисуем, но линию тянем к следующей точке,
+                // чтобы график оставался непрерывным линейным графиком.
                 continue;
             }
             float cx = left + slot * i + slot / 2f;
