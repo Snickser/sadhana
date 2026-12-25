@@ -3,6 +3,7 @@ package ru.rolyc.sadhana;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.View;
@@ -32,8 +33,9 @@ public class EditActivity extends Activity {
     private EditText inReading;
     private EditText inService;
     private EditText inNotes;
-    private CheckBox cbWake;
-    private CheckBox cbSleep;
+    private Button btnBedtime;
+    private Button btnWakeTime;
+    private TextView sleepDuration;
     private CheckBox cbArati;
     private CheckBox cbLecture;
     private CheckBox cbPrasadam;
@@ -54,6 +56,10 @@ public class EditActivity extends Activity {
             date = savedInstanceState.getString("selectedDate", date);
             originalDate = savedInstanceState.getString("originalDate", date);
             editingExisting = savedInstanceState.getBoolean("editingExisting");
+            bedtimeMinute = savedInstanceState.getInt("bedtimeMinute", -1);
+            wakeMinute = savedInstanceState.getInt("wakeMinute", -1);
+            legacySleepEarly = savedInstanceState.getBoolean("legacySleepEarly", false);
+            legacyWakeEarly = savedInstanceState.getBoolean("legacyWakeEarly", false);
         } else {
             originalDate = date;
         }
@@ -64,8 +70,26 @@ public class EditActivity extends Activity {
         wireReadingButtons();
         inService = (EditText) findViewById(R.id.inService);
         inNotes = (EditText) findViewById(R.id.inNotes);
-        cbWake = (CheckBox) findViewById(R.id.cbWake);
-        cbSleep = (CheckBox) findViewById(R.id.cbSleep);
+        btnBedtime = (Button) findViewById(R.id.btnBedtime);
+        btnWakeTime = (Button) findViewById(R.id.btnWakeTime);
+        sleepDuration = (TextView) findViewById(R.id.sleepDuration);
+        Button clearSleep = (Button) findViewById(R.id.btnClearSleep);
+        btnBedtime.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickSleepTime(true); }
+        });
+        btnWakeTime.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickSleepTime(false); }
+        });
+        clearSleep.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                bedtimeMinute = -1;
+                wakeMinute = -1;
+                legacySleepEarly = false;
+                legacyWakeEarly = false;
+                renderSleep();
+            }
+        });
+        renderSleep();
         cbArati = (CheckBox) findViewById(R.id.cbArati);
         cbLecture = (CheckBox) findViewById(R.id.cbLecture);
         cbPrasadam = (CheckBox) findViewById(R.id.cbPrasadam);
@@ -119,9 +143,17 @@ public class EditActivity extends Activity {
         out.putString("selectedDate", date);
         out.putString("originalDate", originalDate);
         out.putBoolean("editingExisting", editingExisting);
+        out.putInt("bedtimeMinute", bedtimeMinute);
+        out.putInt("wakeMinute", wakeMinute);
+        out.putBoolean("legacySleepEarly", legacySleepEarly);
+        out.putBoolean("legacyWakeEarly", legacyWakeEarly);
     }
 
     private boolean editingExisting;
+    private int bedtimeMinute = -1;
+    private int wakeMinute = -1;
+    private boolean legacySleepEarly;
+    private boolean legacyWakeEarly;
 
     /** Кнопки вокруг поля кругов. */
     private void wireRoundsButtons() {
@@ -172,15 +204,14 @@ public class EditActivity extends Activity {
         }
     }
 
+    private void stepReading(int delta) {
+        setReading(Num.minutes(inReading.getText().toString()) + delta);
+    }
+
     private void setReading(int value) {
         int v = Num.clamp(value, 0, Num.MAX_MINUTES);
         inReading.setText(Num.field(v));
         inReading.setSelection(inReading.getText().length());
-    }
-
-    private void stepReading(int delta) {
-        int current = Num.minutes(inReading.getText().toString());
-        setReading(current + delta);
     }
 
     private void stepRounds(int delta) {
@@ -203,15 +234,30 @@ public class EditActivity extends Activity {
             Report prev = db.previousBefore(date);
             if (prev != null) {
                 fillForm(prev, false);
+                if (prev.bedtimeMinute < 0) {
+                    bedtimeMinute = -1;
+                    legacySleepEarly = false;
+                }
+                if (prev.wakeMinute < 0) {
+                    wakeMinute = -1;
+                    legacyWakeEarly = false;
+                }
+                renderSleep();
                 if (prev.rounds <= 0) inRounds.setText(String.valueOf(Report.TARGET_ROUNDS));
                 Toast.makeText(this, "Поля заполнены из отчёта за " + shortDate(prev.date),
                         Toast.LENGTH_LONG).show();
             } else {
+                bedtimeMinute = -1;
+                wakeMinute = -1;
+                legacySleepEarly = false;
+                legacyWakeEarly = false;
+                renderSleep();
                 // Самый первый отчёт: подставляем цель по кругам, чтобы «пусто» не значило 0.
                 inRounds.setText(String.valueOf(Report.TARGET_ROUNDS));
                 inReading.setText("60");
-                cbWake.setChecked(false);
-                cbSleep.setChecked(false);
+                bedtimeMinute = -1;
+                wakeMinute = -1;
+                renderSleep();
                 cbArati.setChecked(false);
                 cbLecture.setChecked(false);
                 cbPrasadam.setChecked(false);
@@ -227,8 +273,11 @@ public class EditActivity extends Activity {
     private void fillForm(Report r, boolean withNotes) {
         inRounds.setText(Num.field(r.rounds));
         inReading.setText(Num.field(r.readingMin));
-        cbWake.setChecked(r.wakeEarly);
-        cbSleep.setChecked(r.sleepEarly);
+        bedtimeMinute = r.bedtimeMinute;
+        wakeMinute = r.wakeMinute;
+        legacySleepEarly = r.sleepEarly && bedtimeMinute < 0;
+        legacyWakeEarly = r.wakeEarly && wakeMinute < 0;
+        renderSleep();
         cbArati.setChecked(r.mangalaArati);
         cbLecture.setChecked(r.lecture);
         cbPrasadam.setChecked(r.prasadam);
@@ -242,6 +291,40 @@ public class EditActivity extends Activity {
 
     private void updateDateLabel() {
         dateView.setText(human.format(parseIso(date)));
+    }
+
+    private void pickSleepTime(final boolean bedtime) {
+        int current = bedtime ? bedtimeMinute : wakeMinute;
+        int hour = current >= 0 ? current / 60 : (bedtime ? 22 : 5);
+        int minute = current >= 0 ? current % 60 : 0;
+        new TimePickerDialog(this, new TimePickerDialog.OnTimeSetListener() {
+            @Override public void onTimeSet(android.widget.TimePicker view, int hourOfDay, int minuteOfHour) {
+                int value = hourOfDay * 60 + minuteOfHour;
+                if (bedtime) {
+                    bedtimeMinute = value;
+                    legacySleepEarly = false;
+                } else {
+                    wakeMinute = value;
+                    legacyWakeEarly = false;
+                }
+                renderSleep();
+            }
+        }, hour, minute, true).show();
+    }
+
+    private void renderSleep() {
+        if (btnBedtime == null || btnWakeTime == null || sleepDuration == null) return;
+        btnBedtime.setText("Отбой: " + (bedtimeMinute < 0 ? "—" : timeLabel(bedtimeMinute)));
+        btnWakeTime.setText("Подъём: " + (wakeMinute < 0 ? "—" : timeLabel(wakeMinute)));
+        int duration = bedtimeMinute < 0 || wakeMinute < 0 ? -1
+                : (wakeMinute - bedtimeMinute + 1440) % 1440;
+        if (duration < 0) sleepDuration.setText("Укажите отбой и подъём");
+        else sleepDuration.setText("Сон: " + (duration / 60) + " ч "
+                + String.format(Locale.US, "%02d", duration % 60) + " мин");
+    }
+
+    private String timeLabel(int minuteOfDay) {
+        return String.format(Locale.US, "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60);
     }
 
     private void pickDate() {
@@ -310,8 +393,12 @@ public class EditActivity extends Activity {
         r.date = date;
         r.rounds = Num.rounds(inRounds.getText().toString());
         r.readingMin = Num.minutes(inReading.getText().toString());
-        r.wakeEarly = cbWake.isChecked();
-        r.sleepEarly = cbSleep.isChecked();
+        r.bedtimeMinute = bedtimeMinute;
+        r.wakeMinute = wakeMinute;
+        r.wakeEarly = wakeMinute >= 0 && wakeMinute <= 300;
+        r.sleepEarly = bedtimeMinute >= 0 && bedtimeMinute <= 1320;
+        if (legacyWakeEarly) r.wakeEarly = true;
+        if (legacySleepEarly) r.sleepEarly = true;
         r.mangalaArati = cbArati.isChecked();
         r.lecture = cbLecture.isChecked();
         r.prasadam = cbPrasadam.isChecked();

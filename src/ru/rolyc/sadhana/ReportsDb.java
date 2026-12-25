@@ -13,7 +13,7 @@ import java.util.List;
 public class ReportsDb extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "sadhana.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
     public static final String TABLE = "reports";
 
     public ReportsDb(Context ctx) {
@@ -29,6 +29,8 @@ public class ReportsDb extends SQLiteOpenHelper {
                 + "reading_min INTEGER NOT NULL DEFAULT 0,"
                 + "wake_early INTEGER NOT NULL DEFAULT 0,"
                 + "sleep_early INTEGER NOT NULL DEFAULT 0,"
+                + "bedtime_minute INTEGER NOT NULL DEFAULT -1,"
+                + "wake_minute INTEGER NOT NULL DEFAULT -1,"
                 + "mangala_arati INTEGER NOT NULL DEFAULT 0,"
                 + "lecture INTEGER NOT NULL DEFAULT 0,"
                 + "prasadam INTEGER NOT NULL DEFAULT 0,"
@@ -39,7 +41,10 @@ public class ReportsDb extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // схема v1 — миграций пока нет
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN bedtime_minute INTEGER NOT NULL DEFAULT -1");
+            db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN wake_minute INTEGER NOT NULL DEFAULT -1");
+        }
     }
 
     /** Все отчёты, свежие сверху. */
@@ -92,6 +97,8 @@ public class ReportsDb extends SQLiteOpenHelper {
         cv.put("reading_min", r.readingMin);
         cv.put("wake_early", r.wakeEarly ? 1 : 0);
         cv.put("sleep_early", r.sleepEarly ? 1 : 0);
+        cv.put("bedtime_minute", r.bedtimeMinute);
+        cv.put("wake_minute", r.wakeMinute);
         cv.put("mangala_arati", r.mangalaArati ? 1 : 0);
         cv.put("lecture", r.lecture ? 1 : 0);
         cv.put("prasadam", r.prasadam ? 1 : 0);
@@ -171,6 +178,10 @@ public class ReportsDb extends SQLiteOpenHelper {
         r.readingMin = c.getInt(c.getColumnIndexOrThrow("reading_min"));
         r.wakeEarly = c.getInt(c.getColumnIndexOrThrow("wake_early")) != 0;
         r.sleepEarly = c.getInt(c.getColumnIndexOrThrow("sleep_early")) != 0;
+        r.bedtimeMinute = c.getColumnIndex("bedtime_minute") >= 0
+                ? c.getInt(c.getColumnIndexOrThrow("bedtime_minute")) : -1;
+        r.wakeMinute = c.getColumnIndex("wake_minute") >= 0
+                ? c.getInt(c.getColumnIndexOrThrow("wake_minute")) : -1;
         r.mangalaArati = c.getInt(c.getColumnIndexOrThrow("mangala_arati")) != 0;
         r.lecture = c.getInt(c.getColumnIndexOrThrow("lecture")) != 0;
         r.prasadam = c.getInt(c.getColumnIndexOrThrow("prasadam")) != 0;

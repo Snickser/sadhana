@@ -22,6 +22,7 @@ public class ReportJsonTest {
         testBrokenJson();
         testEscapes();
         testAuditRegressions();
+        testSleepDuration();
 
         System.out.println("\n=== passed: " + passed + ", failed: " + failed + " ===");
         if (failed > 0) System.exit(1);
@@ -34,6 +35,9 @@ public class ReportJsonTest {
         in.add(report("2026-11-23", 16, 30, true, true, true, true, true, "пуджа, уборка", "Харе Кришна!\nДжапа шла хорошо"));
         in.add(report("2026-11-22", 8, 0, false, true, false, true, false, "", ""));
         in.add(report("2026-11-21", 0, 120, false, false, false, false, false, "кафе \"Гаура\"", "цитата: «ШБ 1.2.6»"));
+        in.get(0).bedtimeMinute = 22 * 60 + 30;
+        in.get(0).wakeMinute = 6 * 60;
+        in.get(1).bedtimeMinute = 21 * 60;
 
         String json = ReportJson.toJson(in, 1732300000000L);
         List<Report> out = ReportJson.fromJson(json);
@@ -45,8 +49,8 @@ public class ReportJsonTest {
             check("roundtrip date #" + i, a.date.equals(b.date));
             check("roundtrip rounds #" + i, a.rounds == b.rounds);
             check("roundtrip reading #" + i, a.readingMin == b.readingMin);
-            check("roundtrip flags #" + i, a.wakeEarly == b.wakeEarly && a.sleepEarly == b.sleepEarly
-                    && a.mangalaArati == b.mangalaArati && a.lecture == b.lecture && a.prasadam == b.prasadam);
+            check("roundtrip flags #" + i, a.mangalaArati == b.mangalaArati && a.lecture == b.lecture && a.prasadam == b.prasadam);
+            check("roundtrip sleep times #" + i, a.bedtimeMinute == b.bedtimeMinute && a.wakeMinute == b.wakeMinute);
             check("roundtrip service #" + i, a.service.equals(b.service));
             check("roundtrip notes #" + i, a.notes.equals(b.notes));
             check("roundtrip updated #" + i, a.updatedAt == b.updatedAt);
@@ -165,6 +169,19 @@ public class ReportJsonTest {
             try { MiniJson.parse(bad); check("отклонить JSON: " + bad, false); }
             catch (IllegalArgumentException expected) { check("отклонить JSON: " + bad, true); }
         }
+    }
+
+    static void testSleepDuration() {
+        Report r = new Report();
+        check("sleep unset", r.sleepDurationMinutes() == -1);
+        r.bedtimeMinute = 22 * 60 + 30;
+        r.wakeMinute = 6 * 60;
+        check("sleep crosses midnight", r.sleepDurationMinutes() == 450);
+        r.bedtimeMinute = 22 * 60;
+        r.wakeMinute = 22 * 60;
+        check("same times means 24h", r.sleepDurationMinutes() == 1440);
+        Report imported = ReportJson.fromJson("{\"date\":\"2026-01-01\",\"wake_minute\":1440}").get(0);
+        check("invalid wake ignored by importer", imported.wakeMinute == -1);
     }
 
     // ---------- helpers ----------

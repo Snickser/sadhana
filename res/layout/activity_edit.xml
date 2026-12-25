@@ -244,15 +244,6 @@
                 android:background="@drawable/card_bg"
                 android:padding="14dp" />
 
-            <Button
-                android:id="@+id/btnReadingPlus"
-                android:layout_width="56dp"
-                android:layout_height="wrap_content"
-                android:text="+"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:backgroundTint="@color/gold_pale"
-                android:textColor="@color/maroon" />
         </LinearLayout>
 
         <LinearLayout
@@ -339,16 +330,6 @@
             android:textStyle="bold" />
 
         <CheckBox
-            android:id="@+id/cbWake"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Подъём до 5:00"
-            android:textColor="@color/ink"
-            android:buttonTint="@color/kesar"
-            android:textSize="16sp" />
-
-        <CheckBox
             android:id="@+id/cbArati"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -375,14 +356,64 @@
             android:buttonTint="@color/kesar"
             android:textSize="16sp" />
 
-        <CheckBox
-            android:id="@+id/cbSleep"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Отбой до 22:00"
+            android:layout_marginTop="18dp"
+            android:text="Сон"
             android:textColor="@color/ink"
-            android:buttonTint="@color/kesar"
-            android:textSize="16sp" />
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="6dp">
+
+            <Button
+                android:id="@+id/btnBedtime"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Отбой: —"
+                android:textSize="14sp"
+                android:background="@drawable/btn_gold"
+                android:textColor="@color/maroon" />
+
+            <Button
+                android:id="@+id/btnWakeTime"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginLeft="8dp"
+                android:text="Подъём: —"
+                android:textSize="14sp"
+                android:background="@drawable/btn_gold"
+                android:textColor="@color/maroon" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/sleepDuration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="Укажите отбой и подъём"
+            android:textColor="@color/ink_soft"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnClearSleep"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="2dp"
+            android:text="Очистить время сна"
+            android:textSize="12sp"
+            android:backgroundTint="@color/gold_pale"
+            android:textColor="@color/ink_soft" />
 
         <TextView
             android:layout_width="match_parent"

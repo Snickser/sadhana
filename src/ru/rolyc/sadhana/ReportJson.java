@@ -43,6 +43,8 @@ public final class ReportJson {
             sb.append("      \"reading_min\": ").append(r.readingMin).append(",\n");
             sb.append("      \"wake_early\": ").append(r.wakeEarly).append(",\n");
             sb.append("      \"sleep_early\": ").append(r.sleepEarly).append(",\n");
+            sb.append("      \"bedtime_minute\": ").append(r.bedtimeMinute).append(",\n");
+            sb.append("      \"wake_minute\": ").append(r.wakeMinute).append(",\n");
             sb.append("      \"mangala_arati\": ").append(r.mangalaArati).append(",\n");
             sb.append("      \"lecture\": ").append(r.lecture).append(",\n");
             sb.append("      \"prasadam\": ").append(r.prasadam).append(",\n");
@@ -116,6 +118,18 @@ public final class ReportJson {
         r.readingMin = intOf(m, "reading_min", intOf(m, "readingMin", 0));
         r.wakeEarly = boolOf(m, "wake_early", boolOf(m, "wakeEarly", false));
         r.sleepEarly = boolOf(m, "sleep_early", boolOf(m, "sleepEarly", false));
+        r.bedtimeMinute = intOf(m, "bedtime_minute", intOf(m, "bedtimeMinute", -1));
+        r.wakeMinute = intOf(m, "wake_minute", intOf(m, "wakeMinute", -1));
+        if (r.bedtimeMinute < 0 || r.bedtimeMinute >= 1440) r.bedtimeMinute = -1;
+        if (r.wakeMinute < 0 || r.wakeMinute >= 1440) r.wakeMinute = -1;
+        boolean hasBedtime = m.containsKey("bedtime_minute") || m.containsKey("bedtimeMinute");
+        boolean hasWake = m.containsKey("wake_minute") || m.containsKey("wakeMinute");
+        if (hasBedtime || hasWake) {
+            r.sleepEarly = r.bedtimeMinute >= 0 && r.bedtimeMinute <= 1320;
+            r.wakeEarly = r.wakeMinute >= 0 && r.wakeMinute <= 300;
+        }
+        if (r.bedtimeMinute >= 0) r.sleepEarly = r.bedtimeMinute <= 1320;
+        if (r.wakeMinute >= 0) r.wakeEarly = r.wakeMinute <= 300;
         r.mangalaArati = boolOf(m, "mangala_arati", boolOf(m, "mangalaArati", false));
         r.lecture = boolOf(m, "lecture", false);
         r.prasadam = boolOf(m, "prasadam", false);

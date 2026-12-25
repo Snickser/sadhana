@@ -13,6 +13,16 @@ public class Report {
     public int readingMin = 0;      // чтение, минут
     public boolean wakeEarly = false;    // подъём до 5:00
     public boolean sleepEarly = false;   // отбой до 22:00
+    public int bedtimeMinute = -1;       // отбой, минуты от полуночи; -1 — не задан
+    public int wakeMinute = -1;          // подъём, минуты от полуночи; -1 — не задан
+
+    /** Длительность сна в минутах; -1, если время не задано полностью. */
+    public int sleepDurationMinutes() {
+        if (bedtimeMinute < 0 || wakeMinute < 0) return -1;
+        int duration = wakeMinute - bedtimeMinute;
+        if (duration <= 0) duration += 24 * 60;
+        return duration;
+    }
     public boolean mangalaArati = false; // мангала-арати
     public boolean lecture = false;      // лекция / класс
     public boolean prasadam = false;     // только прасад
@@ -49,6 +59,8 @@ public class Report {
         r.readingMin = readingMin;
         r.wakeEarly = wakeEarly;
         r.sleepEarly = sleepEarly;
+        r.bedtimeMinute = bedtimeMinute;
+        r.wakeMinute = wakeMinute;
         r.mangalaArati = mangalaArati;
         r.lecture = lecture;
         r.prasadam = prasadam;

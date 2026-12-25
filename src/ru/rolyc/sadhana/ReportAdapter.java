@@ -94,13 +94,24 @@ public class ReportAdapter extends BaseAdapter {
     private String marksLine(Report r) {
         StringBuilder sb = new StringBuilder();
         sb.append("пункты ").append(r.checkedCount()).append("/5");
-        if (r.wakeEarly) sb.append(" · 5:00");
         if (r.mangalaArati) sb.append(" · арати");
         if (r.lecture) sb.append(" · лекция");
         if (r.prasadam) sb.append(" · прасад");
-        if (r.sleepEarly) sb.append(" · 22:00");
+        if (r.bedtimeMinute >= 0) sb.append(" · отбой ").append(timeLabel(r.bedtimeMinute));
+        if (r.wakeMinute >= 0) sb.append(" · подъём ").append(timeLabel(r.wakeMinute));
+        int sleepMinutes = r.sleepDurationMinutes();
+        if (sleepMinutes >= 0) sb.append(" · сон ").append(sleepMinutes / 60).append(" ч ")
+                .append(String.format(Locale.US, "%02d", sleepMinutes % 60)).append(" мин");
+        else {
+            if (r.sleepEarly) sb.append(" · 22:00");
+            if (r.wakeEarly) sb.append(" · 5:00");
+        }
         if (r.service != null && r.service.trim().length() > 0) sb.append(" · служение");
         return sb.toString();
+    }
+
+    private String timeLabel(int minuteOfDay) {
+        return String.format(Locale.US, "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60);
     }
 
     private String humanDate(String isoDate) {
