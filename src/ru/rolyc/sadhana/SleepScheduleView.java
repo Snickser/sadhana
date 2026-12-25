@@ -6,6 +6,8 @@ import android.graphics.Paint;
 import android.util.AttributeSet;
 import android.view.View;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -89,28 +91,52 @@ public class SleepScheduleView extends View {
         float left = dp(38);
         float right = w - dp(6);
         float top = dp(30);
-        float bottom = h - dp(20);
+        float bottom = h - dp(24);
         float plotW = Math.max(1f, right - left);
         float plotH = Math.max(1f, bottom - top);
 
-        // Сетка: вечер, полночь, утро, следующий полдень. Нижний полдень не подписываем:
-        // он дублирует верхнюю метку и соседствует с первой датой на оси X.
-        int[] marks = {0, 360, 720, 1080, 1440};
-        for (int m : marks) {
-            float y = bottom - plotH * m / 1440f;
+        // По умолчанию шкала от 21:00 до 09:00; если данные выходят за неё — расширяем.
+        int minRel = 0;
+        int maxRel = 720;
+        for (int v : bedtime) {
+            if (v < 0 || v >= 1440) continue;
+            int rel = relativeTo21(v);
+            if (rel < minRel) minRel = rel;
+            if (rel > maxRel) maxRel = rel;
+        }
+        for (int v : wake) {
+            if (v < 0 || v >= 1440) continue;
+            int rel = relativeTo21(v);
+            if (rel < minRel) minRel = rel;
+            if (rel > maxRel) maxRel = rel;
+        }
+        int span = Math.max(1, maxRel - minRel);
+
+        List<Integer> ticks = new ArrayList<Integer>();
+        ticks.add(Integer.valueOf(minRel));
+        int firstTick = (int) Math.ceil(minRel / 180.0) * 180;
+        for (int t = firstTick; t < maxRel; t += 180) {
+            if (t > minRel) ticks.add(Integer.valueOf(t));
+        }
+        ticks.add(Integer.valueOf(maxRel));
+        for (int k = 0; k < ticks.size(); k++) {
+            int rel = ticks.get(k).intValue();
+            float y = bottom - plotH * (rel - minRel) / span;
             canvas.drawLine(left, y, right, y, grid);
-            if (m == 0) continue;
-            String s = clockLabel((m + 720) % 1440);
+            String s = clockLabel(clockFromRelative(rel));
             text.setColor(TEXT_COLOR);
             text.setTextSize(sp(9));
             float tw = text.measureText(s);
-            canvas.drawText(s, left - dp(4) - tw, y + sp(3), text);
+            float baseline = rel == minRel ? y - sp(1) : y + sp(3);
+            canvas.drawText(s, left - dp(4) - tw, baseline, text);
         }
 
         float slot = plotW / n;
         float dotRadius = Math.max(dp(1.3f), Math.min(dp(2.4f), slot * 0.25f));
-        drawSeries(canvas, bedtime, BED_COLOR, left, slot, bottom, plotH, dotRadius);
-        drawSeries(canvas, wake, WAKE_COLOR, left, slot, bottom, plotH, dotRadius);
+        drawSeries(canvas, bedtime, BED_COLOR, left, slot, bottom, plotH,
+                minRel, maxRel, dotRadius);
+        drawSeries(canvas, wake, WAKE_COLOR, left, slot, bottom, plotH,
+                minRel, maxRel, dotRadius);
 
         int step = Math.max(1, (int) Math.ceil(n / 6.0));
         text.setColor(TEXT_COLOR);
@@ -119,12 +145,12 @@ public class SleepScheduleView extends View {
             float cx = left + slot * i + slot / 2f;
             String s = i < labels.length && labels[i] != null ? labels[i] : "";
             float tw = text.measureText(s);
-            canvas.drawText(s, cx - tw / 2f, bottom + sp(11), text);
+            canvas.drawText(s, cx - tw / 2f, bottom + sp(13), text);
         }
     }
 
     private void drawSeries(Canvas canvas, int[] values, int color, float left, float slot,
-                            float bottom, float plotH, float dotRadius) {
+                            float bottom, float plotH, int minRel, int maxRel, float dotRadius) {
         boolean hasPrev = false;
         float prevX = 0f;
         float prevY = 0f;
@@ -139,8 +165,8 @@ public class SleepScheduleView extends View {
                 continue;
             }
             float cx = left + slot * i + slot / 2f;
-            int fromNoon = (v - 720 + 1440) % 1440;
-            float cy = bottom - plotH * fromNoon / 1440f;
+            int rel = relativeTo21(v);
+            float cy = bottom - plotH * (rel - minRel) / Math.max(1, maxRel - minRel);
             if (hasPrev) canvas.drawLine(prevX, prevY, cx, cy, linePaint);
             canvas.drawCircle(cx, cy, dotRadius, paint);
             prevX = cx;
@@ -178,6 +204,17 @@ public class SleepScheduleView extends View {
         for (int v : bedtime) if (v >= 0 && v < 1440) return true;
         for (int v : wake) if (v >= 0 && v < 1440) return true;
         return false;
+    }
+
+    /** Минуты относительно 21:00: 21:00 → 0, 09:00 → 720, 20:00 → -60. */
+    private int relativeTo21(int minuteOfDay) {
+        if (minuteOfDay >= 720) return minuteOfDay - 1260;
+        return minuteOfDay + 180;
+    }
+
+    private int clockFromRelative(int relativeMinutes) {
+        int minute = (relativeMinutes + 1260) % 1440;
+        return minute < 0 ? minute + 1440 : minute;
     }
 
     private String clockLabel(int minuteOfDay) {
