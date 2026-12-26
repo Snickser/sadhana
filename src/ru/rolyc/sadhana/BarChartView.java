@@ -9,6 +9,8 @@ import android.graphics.Path;
 import android.util.AttributeSet;
 import android.view.View;
 
+import java.util.Locale;
+
 /**
  * Столбчатый график по дням: столбики, линия цели, подписи осей.
  * Нарисован вручную на Canvas — без библиотек и без AndroidX.
@@ -23,6 +25,7 @@ public class BarChartView extends View {
     private String unit = "";
     private int barColor = 0xFFC1440E;
     private int emptyBarColor = 0xFFEFE3CE;
+    private boolean durationFormat = false;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -71,6 +74,12 @@ public class BarChartView extends View {
         invalidate();
     }
 
+    /** Подписи шкалы в формате часы:минуты (значения ряда остаются в минутах). */
+    public void setDurationFormat(boolean enabled) {
+        this.durationFormat = enabled;
+        invalidate();
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int w = resolveSize((int) dp(320), widthMeasureSpec);
@@ -98,7 +107,7 @@ public class BarChartView extends View {
             return;
         }
 
-        float left = dp(30);
+        float left = durationFormat ? dp(36) : dp(30);
         float right = w - dp(4);
         float top = dp(28);
         float bottom = h - dp(16);
@@ -116,7 +125,7 @@ public class BarChartView extends View {
         for (int k = 0; k < levels.length; k++) {
             float y = bottom - plotH * levels[k] / max;
             canvas.drawLine(left, y, right, y, grid);
-            String s = String.valueOf(levels[k]);
+            String s = durationFormat ? durationLabel(levels[k]) : String.valueOf(levels[k]);
             canvas.drawText(s, dp(2), y + sp(3), text);
         }
 
@@ -164,6 +173,10 @@ public class BarChartView extends View {
             text.setColor(0xFF8A6A52);
             canvas.drawText(unit, right - tw, top - dp(4), text);
         }
+    }
+
+    private String durationLabel(int totalMinutes) {
+        return (totalMinutes / 60) + ":" + String.format(Locale.US, "%02d", totalMinutes % 60);
     }
 
     private float dp(float v) {

@@ -71,8 +71,9 @@ public class StatsActivity extends Activity {
         chartPoints.setBarColor(0xFF4F6B3A);
         chartReading.setBarColor(0xFF2E6E6A);
         chartSleep.setData(d.sleepMin, d.labels, d.present, 360,
-                "Сон, минут", "мин");
+                "Сон", "ч:мин");
         chartSleep.setBarColor(0xFF5B4A8B);
+        chartSleep.setDurationFormat(true);
         chartSleepSchedule.setData(d.bedtimeMinute, d.wakeMinute, d.labels, "Режим сна");
 
         highlightPeriodButtons();
