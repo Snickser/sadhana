@@ -15,14 +15,17 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** Список отчётов. */
 public class ReportAdapter extends BaseAdapter {
 
     private final LayoutInflater inflater;
     private final List<Report> data = new ArrayList<Report>();
+    private final Map<String, Integer> sleepByDate = new HashMap<String, Integer>();
     private final SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
     private final SimpleDateFormat human = new SimpleDateFormat("d MMMM yyyy, EEEE", new Locale("ru", "RU"));
 
@@ -33,7 +36,32 @@ public class ReportAdapter extends BaseAdapter {
     public void setData(List<Report> reports) {
         data.clear();
         data.addAll(reports);
+        sleepByDate.clear();
+        Map<String, Report> byDate = new HashMap<String, Report>();
+        for (Report r : data) byDate.put(r.date, r);
+        for (Report r : data) {
+            String prevIso = previousIso(r.date);
+            Report prev = byDate.get(prevIso);
+            if (prev != null && prev.bedtimeMinute >= 0 && r.wakeMinute >= 0) {
+                int sleep = Report.sleepDurationMinutes(prev.bedtimeMinute, r.wakeMinute);
+                if (sleep > 0) sleepByDate.put(r.date, Integer.valueOf(sleep));
+            }
+        }
         notifyDataSetChanged();
+    }
+
+    /** Дата предыдущего календарного дня. */
+    private String previousIso(String isoDate) {
+        try {
+            Date d = iso.parse(isoDate);
+            if (d == null) return "";
+            Calendar c = Calendar.getInstance();
+            c.setTime(d);
+            c.add(Calendar.DAY_OF_YEAR, -1);
+            return iso.format(c.getTime());
+        } catch (ParseException e) {
+            return "";
+        }
     }
 
     @Override
@@ -97,14 +125,16 @@ public class ReportAdapter extends BaseAdapter {
         if (r.mangalaArati) sb.append(" · арати");
         if (r.lecture) sb.append(" · лекция");
         if (r.prasadam) sb.append(" · прасад");
-        if (r.bedtimeMinute >= 0) sb.append(" · отбой ").append(timeLabel(r.bedtimeMinute));
         if (r.wakeMinute >= 0) sb.append(" · подъём ").append(timeLabel(r.wakeMinute));
-        int sleepMinutes = r.sleepDurationMinutes();
-        if (sleepMinutes >= 0) sb.append(" · сон ").append(sleepMinutes / 60).append(" ч ")
-                .append(String.format(Locale.US, "%02d", sleepMinutes % 60)).append(" мин");
-        else {
-            if (r.sleepEarly) sb.append(" · 22:00");
-            if (r.wakeEarly) sb.append(" · 5:00");
+        if (r.bedtimeMinute >= 0) sb.append(" · отбой ").append(timeLabel(r.bedtimeMinute));
+        Integer slept = sleepByDate.get(r.date);
+        if (slept != null) {
+            int sleepMinutes = slept.intValue();
+            sb.append(" · сон ").append(sleepMinutes / 60).append(" ч ")
+                    .append(String.format(Locale.US, "%02d", sleepMinutes % 60)).append(" мин");
+        } else {
+            if (r.wakeEarly && r.wakeMinute < 0) sb.append(" · 5:00");
+            if (r.sleepEarly && r.bedtimeMinute < 0) sb.append(" · 22:00");
         }
         if (r.service != null && r.service.trim().length() > 0) sb.append(" · служение");
         return sb.toString();

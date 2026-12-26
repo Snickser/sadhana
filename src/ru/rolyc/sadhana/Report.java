@@ -13,15 +13,18 @@ public class Report {
     public int readingMin = 0;      // чтение, минут
     public boolean wakeEarly = false;    // подъём до 5:00
     public boolean sleepEarly = false;   // отбой до 22:00
-    public int bedtimeMinute = -1;       // отбой, минуты от полуночи; -1 — не задан
-    public int wakeMinute = -1;          // подъём, минуты от полуночи; -1 — не задан
+    public int bedtimeMinute = -1;       // отбой в этот календарный день; -1 — не задан
+    public int wakeMinute = -1;          // подъём в этот календарный день; -1 — не задан
 
-    /** Длительность сна в минутах; -1, если время не задано полностью. */
-    public int sleepDurationMinutes() {
-        if (bedtimeMinute < 0 || wakeMinute < 0) return -1;
-        int duration = wakeMinute - bedtimeMinute;
-        if (duration <= 0) duration += 24 * 60;
-        return duration;
+    /**
+     * Длительность сна по фактическому переходу между днями:
+     * отбой в календарный день D, подъём — в следующий день D+1.
+     * -1, если одно из значений не задано.
+     */
+    public static int sleepDurationMinutes(int bedtimeMinute, int wakeNextDayMinute) {
+        if (bedtimeMinute < 0 || bedtimeMinute >= 1440
+                || wakeNextDayMinute < 0 || wakeNextDayMinute >= 1440) return -1;
+        return (1440 - bedtimeMinute) + wakeNextDayMinute;
     }
     public boolean mangalaArati = false; // мангала-арати
     public boolean lecture = false;      // лекция / класс

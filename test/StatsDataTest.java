@@ -129,8 +129,10 @@ public class StatsDataTest {
 
     static void sleepSeries() {
         List<Report> list = new ArrayList<Report>();
-        list.add(withSleep("2026-11-20", 23 * 60 + 30, 6 * 60));
-        list.add(withSleep("2026-11-21", 30, 7 * 60));
+        // 19 ноября вне периода задаёт отбой для ночи, закончившейся 20-го.
+        list.add(withSleep("2026-11-19", 23 * 60 + 30, 6 * 60));
+        list.add(withSleep("2026-11-20", 22 * 60 + 30, 6 * 60));
+        list.add(withSleep("2026-11-21", 23 * 60, 7 * 60));
         Report noSleep = new Report();
         noSleep.date = "2026-11-22";
         noSleep.sleepEarly = true; // старая отметка не должна выдумывать время
@@ -138,15 +140,18 @@ public class StatsDataTest {
         list.add(withSleep("2026-11-23", 22 * 60 + 30, 5 * 60 + 30));
 
         StatsData d = StatsData.build(list, "2026-11-23", 4);
-        check("сон: длительности по дням", d.sleepMin[0] == 390 && d.sleepMin[1] == 390
-                && d.sleepMin[2] == 0 && d.sleepMin[3] == 420);
-        check("сон: отбой по дням", d.bedtimeMinute[0] == 1410 && d.bedtimeMinute[1] == 30
-                && d.bedtimeMinute[2] == -1 && d.bedtimeMinute[3] == 1350);
-        check("сон: подъём по дням", d.wakeMinute[0] == 360 && d.wakeMinute[1] == 420
-                && d.wakeMinute[2] == -1 && d.wakeMinute[3] == 330);
-        check("сон: дней с длительностью 3", d.sleepDays == 3);
-        check("сон: средняя длительность 400", d.avgSleepMin == 400);
-        check("сон: средний отбой через полночь 23:30", d.avgBedtimeMinute == 1410);
+        check("сон: длительности по фактическим переходам",
+                d.sleepMin[0] == 390 && d.sleepMin[1] == 510
+                        && d.sleepMin[2] == 0 && d.sleepMin[3] == 0);
+        check("сон: отбой фактического дня", d.bedtimeMinute[0] == 1350
+                && d.bedtimeMinute[1] == 1380 && d.bedtimeMinute[2] == -1
+                && d.bedtimeMinute[3] == 1350);
+        check("сон: подъём фактического дня", d.wakeMinute[0] == 360
+                && d.wakeMinute[1] == 420 && d.wakeMinute[2] == -1
+                && d.wakeMinute[3] == 330);
+        check("сон: дней с длительностью 2", d.sleepDays == 2);
+        check("сон: средняя длительность 450", d.avgSleepMin == 450);
+        check("сон: средний отбой 22:40", d.avgBedtimeMinute == 1360);
         check("сон: средний подъём 06:10", d.avgWakeMinute == 370);
 
         StatsData empty = StatsData.build(new ArrayList<Report>(), "2026-11-23", 7);

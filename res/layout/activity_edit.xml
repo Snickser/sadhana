@@ -373,22 +373,22 @@
             android:layout_marginTop="6dp">
 
             <Button
-                android:id="@+id/btnBedtime"
+                android:id="@+id/btnWakeTime"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Отбой: —"
+                android:text="Подъём: —"
                 android:textSize="14sp"
                 android:background="@drawable/btn_gold"
                 android:textColor="@color/maroon" />
 
             <Button
-                android:id="@+id/btnWakeTime"
+                android:id="@+id/btnBedtime"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
                 android:layout_marginLeft="8dp"
-                android:text="Подъём: —"
+                android:text="Отбой: —"
                 android:textSize="14sp"
                 android:background="@drawable/btn_gold"
                 android:textColor="@color/maroon" />

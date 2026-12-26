@@ -5,20 +5,16 @@ public class SleepTest {
     private static int failed;
 
     public static void main(String[] args) {
+        check("unset sleep", Report.sleepDurationMinutes(-1, 6 * 60) == -1);
+        check("actual transition 22:30 -> next-day 06:00 = 7h30",
+                Report.sleepDurationMinutes(22 * 60 + 30, 6 * 60) == 450);
+        check("actual transition 23:00 -> next-day 06:15 = 7h15",
+                Report.sleepDurationMinutes(23 * 60, 6 * 60 + 15) == 435);
+        check("same clock next day = 24h", Report.sleepDurationMinutes(22 * 60, 22 * 60) == 1440);
+        check("actual date transition 01:00 -> next-day 07:00 = 30h",
+                Report.sleepDurationMinutes(60, 7 * 60) == 1800);
+        check("one endpoint missing", Report.sleepDurationMinutes(22 * 60, -1) == -1);
         Report r = new Report();
-        check("unset sleep", r.sleepDurationMinutes() == -1);
-        r.bedtimeMinute = 22 * 60 + 30;
-        r.wakeMinute = 6 * 60;
-        check("cross midnight 7h30", r.sleepDurationMinutes() == 450);
-        r.bedtimeMinute = 23 * 60;
-        r.wakeMinute = 6 * 60 + 15;
-        check("cross midnight 7h15", r.sleepDurationMinutes() == 435);
-        r.bedtimeMinute = 22 * 60;
-        r.wakeMinute = 22 * 60;
-        check("equal times means 24h", r.sleepDurationMinutes() == 1440);
-        r.wakeMinute = -1;
-        check("one endpoint missing", r.sleepDurationMinutes() == -1);
-        r.bedtimeMinute = 20 * 60;
         r.wakeMinute = 5 * 60;
         check("early wake boundary true", r.wakeMinute <= 300);
         r.wakeMinute = 301;

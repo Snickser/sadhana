@@ -172,14 +172,10 @@ public class ReportJsonTest {
     }
 
     static void testSleepDuration() {
-        Report r = new Report();
-        check("sleep unset", r.sleepDurationMinutes() == -1);
-        r.bedtimeMinute = 22 * 60 + 30;
-        r.wakeMinute = 6 * 60;
-        check("sleep crosses midnight", r.sleepDurationMinutes() == 450);
-        r.bedtimeMinute = 22 * 60;
-        r.wakeMinute = 22 * 60;
-        check("same times means 24h", r.sleepDurationMinutes() == 1440);
+        check("sleep unset", Report.sleepDurationMinutes(-1, 6 * 60) == -1);
+        check("sleep actual day transition 7h30", Report.sleepDurationMinutes(22 * 60 + 30, 6 * 60) == 450);
+        check("same times next day means 24h", Report.sleepDurationMinutes(22 * 60, 22 * 60) == 1440);
+        check("bedtime 01:00 to next-day 07:00 means 30h", Report.sleepDurationMinutes(60, 7 * 60) == 1800);
         Report imported = ReportJson.fromJson("{\"date\":\"2026-01-01\",\"wake_minute\":1440}").get(0);
         check("invalid wake ignored by importer", imported.wakeMinute == -1);
     }

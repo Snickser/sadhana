@@ -151,10 +151,19 @@ public final class StatsData {
                 rounds[i] = r.rounds;
                 reading[i] = r.readingMin;
                 points[i] = r.checkedCount();
-                int sleep = r.sleepDurationMinutes();
-                if (sleep > 0) sleepMin[i] = sleep;
                 if (r.bedtimeMinute >= 0 && r.bedtimeMinute < 1440) bedtime[i] = r.bedtimeMinute;
                 if (r.wakeMinute >= 0 && r.wakeMinute < 1440) wake[i] = r.wakeMinute;
+
+                // Сон за ночь, закончившуюся утром этого дня:
+                // отбой в предыдущий календарный день → подъём в текущий.
+                Calendar prev = Calendar.getInstance();
+                prev.setTime(c.getTime());
+                prev.add(Calendar.DAY_OF_YEAR, -1);
+                Report prevReport = byDate.get(iso.format(prev.getTime()));
+                if (r.wakeMinute >= 0 && prevReport != null && prevReport.bedtimeMinute >= 0) {
+                    int sleep = Report.sleepDurationMinutes(prevReport.bedtimeMinute, r.wakeMinute);
+                    if (sleep > 0) sleepMin[i] = sleep;
+                }
             }
             c.add(Calendar.DAY_OF_YEAR, 1);
         }

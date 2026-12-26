@@ -234,14 +234,11 @@ public class EditActivity extends Activity {
             Report prev = db.previousBefore(date);
             if (prev != null) {
                 fillForm(prev, false);
-                if (prev.bedtimeMinute < 0) {
-                    bedtimeMinute = -1;
-                    legacySleepEarly = false;
-                }
-                if (prev.wakeMinute < 0) {
-                    wakeMinute = -1;
-                    legacyWakeEarly = false;
-                }
+                // Время сна относится к фактическому дню, поэтому из прошлого дня его не переносим.
+                bedtimeMinute = -1;
+                wakeMinute = -1;
+                legacySleepEarly = false;
+                legacyWakeEarly = false;
                 renderSleep();
                 if (prev.rounds <= 0) inRounds.setText(String.valueOf(Report.TARGET_ROUNDS));
                 Toast.makeText(this, "Поля заполнены из отчёта за " + shortDate(prev.date),
@@ -255,9 +252,6 @@ public class EditActivity extends Activity {
                 // Самый первый отчёт: подставляем цель по кругам, чтобы «пусто» не значило 0.
                 inRounds.setText(String.valueOf(Report.TARGET_ROUNDS));
                 inReading.setText("60");
-                bedtimeMinute = -1;
-                wakeMinute = -1;
-                renderSleep();
                 cbArati.setChecked(false);
                 cbLecture.setChecked(false);
                 cbPrasadam.setChecked(false);
@@ -316,11 +310,21 @@ public class EditActivity extends Activity {
         if (btnBedtime == null || btnWakeTime == null || sleepDuration == null) return;
         btnBedtime.setText("Отбой: " + (bedtimeMinute < 0 ? "—" : timeLabel(bedtimeMinute)));
         btnWakeTime.setText("Подъём: " + (wakeMinute < 0 ? "—" : timeLabel(wakeMinute)));
-        int duration = bedtimeMinute < 0 || wakeMinute < 0 ? -1
-                : (wakeMinute - bedtimeMinute + 1440) % 1440;
-        if (duration < 0) sleepDuration.setText("Укажите отбой и подъём");
-        else sleepDuration.setText("Сон: " + (duration / 60) + " ч "
+        int duration = previousNightSleepMinutes();
+        if (duration < 0) sleepDuration.setText("Сон за прошедшую ночь: —");
+        else sleepDuration.setText("Сон за прошедшую ночь: " + (duration / 60) + " ч "
                 + String.format(Locale.US, "%02d", duration % 60) + " мин");
+    }
+
+    /** Сон, закончившийся утром текущего дня: отбой прошлого дня → подъём этого дня. */
+    private int previousNightSleepMinutes() {
+        if (wakeMinute < 0) return -1;
+        Calendar prev = Calendar.getInstance();
+        prev.setTime(parseIso(date));
+        prev.add(Calendar.DAY_OF_YEAR, -1);
+        Report r = db.byDate(iso.format(prev.getTime()));
+        if (r == null || r.bedtimeMinute < 0) return -1;
+        return Report.sleepDurationMinutes(r.bedtimeMinute, wakeMinute);
     }
 
     private String timeLabel(int minuteOfDay) {
@@ -337,6 +341,7 @@ public class EditActivity extends Activity {
                 picked.set(year, month, dayOfMonth);
                 date = iso.format(picked.getTime());
                 updateDateLabel();
+                renderSleep();
             }
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
         dlg.show();
