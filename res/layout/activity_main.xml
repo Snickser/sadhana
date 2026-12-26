@@ -123,7 +123,7 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <!-- Нижняя панель: кнопки на всю ширину, высота 38dp -->
+    <!-- Нижняя панель: кнопка отчёта шириной в треть экрана по центру -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
@@ -132,10 +132,15 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:background="@drawable/bg_bottom_bar"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
+        android:paddingLeft="0dp"
+        android:paddingRight="0dp"
         android:paddingTop="8dp"
         android:paddingBottom="16dp">
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <Button
             android:id="@+id/btnAdd"
@@ -158,5 +163,10 @@
             android:gravity="center"
             android:background="@drawable/btn_primary"
             android:textColor="@color/white" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
     </LinearLayout>
 </LinearLayout>
