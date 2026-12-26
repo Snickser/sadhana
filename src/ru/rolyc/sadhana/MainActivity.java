@@ -82,22 +82,6 @@ public class MainActivity extends Activity {
             }
         });
 
-        Button export = (Button) findViewById(R.id.btnExport);
-        export.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startExport();
-            }
-        });
-
-        Button importBtn = (Button) findViewById(R.id.btnImport);
-        importBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startImport();
-            }
-        });
-
         View settings = findViewById(R.id.btnSettings);
         settings.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -157,6 +141,20 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 dlg.dismiss();
                 checkForUpdates();
+            }
+        });
+        content.findViewById(R.id.btnMenuExport).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+                startExport();
+            }
+        });
+        content.findViewById(R.id.btnMenuImport).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+                startImport();
             }
         });
         content.findViewById(R.id.btnMenuDeleteAll).setOnClickListener(new View.OnClickListener() {
