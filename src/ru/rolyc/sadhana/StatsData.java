@@ -22,7 +22,7 @@ public final class StatsData {
     public final String[] isoDates;    // точные даты
     public final int[] rounds;         // круги джапы
     public final int[] readingMin;     // чтение, минут
-    public final int[] points;         // отмечено регулярных пунктов, 0..5
+    public final int[] points;         // отмечено регулярных пунктов, 0..6
     public final boolean[] present;    // был ли отчёт за день
     public final int[] sleepMin;       // сон, минут; 0 — нет данных
     public final int[] bedtimeMinute;  // отбой, минуты от полуночи; -1 — нет данных

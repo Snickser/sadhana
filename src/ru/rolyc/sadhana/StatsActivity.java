@@ -77,8 +77,8 @@ public class StatsActivity extends Activity {
 
         chartRounds.setData(d.rounds, d.labels, d.present, targetRounds,
                 "Круги джапы", "");
-        chartPoints.setData(d.points, d.labels, d.present, 5,
-                "Регулярные пункты", "из 5");
+        chartPoints.setData(d.points, d.labels, d.present, 6,
+                "Регулярные пункты", "из 6");
         chartReading.setData(d.readingMin, d.labels, d.present, targetReadingMin,
                 "Чтение, минут", "мин");
         chartPoints.setBarColor(0xFF4F6B3A);
@@ -102,7 +102,7 @@ public class StatsActivity extends Activity {
         sb.append("\nСреднее кругов: ").append(d.daysFilled > 0 ? String.valueOf(d.avgRounds) : "—");
         sb.append(" · всего: ").append(d.totalRounds);
         sb.append("\nЛучший день: ").append(d.maxRounds).append(" круг.");
-        sb.append("\nСредний балл пунктов: ").append(avgPoints).append(" из 5");
+        sb.append("\nСредний балл пунктов: ").append(avgPoints).append(" из 6");
         sb.append("\nПодряд до сегодня: ").append(d.streak).append(" дн.");
         if (d.sleepDays > 0) {
             sb.append("\nСредний сон: ").append(formatDuration(d.avgSleepMin))

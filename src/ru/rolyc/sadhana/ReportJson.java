@@ -48,6 +48,7 @@ public final class ReportJson {
             sb.append("      \"mangala_arati\": ").append(r.mangalaArati).append(",\n");
             sb.append("      \"lecture\": ").append(r.lecture).append(",\n");
             sb.append("      \"prasadam\": ").append(r.prasadam).append(",\n");
+            sb.append("      \"service_done\": ").append(r.serviceDone).append(",\n");
             sb.append("      \"service\": ").append(MiniJson.escape(r.service == null ? "" : r.service)).append(",\n");
             sb.append("      \"notes\": ").append(MiniJson.escape(r.notes == null ? "" : r.notes)).append(",\n");
             sb.append("      \"updated_at\": ").append(r.updatedAt).append("\n");
@@ -133,7 +134,10 @@ public final class ReportJson {
         r.mangalaArati = boolOf(m, "mangala_arati", boolOf(m, "mangalaArati", false));
         r.lecture = boolOf(m, "lecture", false);
         r.prasadam = boolOf(m, "prasadam", false);
+        boolean hasServiceDone = m.containsKey("service_done") || m.containsKey("serviceDone");
+        r.serviceDone = boolOf(m, "service_done", boolOf(m, "serviceDone", false));
         r.service = strOf(m, "service", "");
+        if (!hasServiceDone && r.service.trim().length() > 0) r.serviceDone = true;
         r.notes = strOf(m, "notes", "");
         r.updatedAt = longOf(m, "updated_at", longOf(m, "updatedAt", 0L));
         r.rounds = Num.clamp(r.rounds, 0, Num.MAX_ROUNDS);

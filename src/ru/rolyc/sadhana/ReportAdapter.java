@@ -96,9 +96,9 @@ public class ReportAdapter extends BaseAdapter {
 
         date.setText(humanDate(r.date));
         StringBuilder detailsText = new StringBuilder();
-        detailsText.append("балл ").append(r.score()).append("/7");
+        detailsText.append("балл ").append(r.score()).append("/8");
         detailsText.append(r.readingMin > 0 ? " · чтение " + r.readingMin + " мин" : " · чтения нет");
-        if (r.service != null && r.service.trim().length() > 0) detailsText.append(" · служение");
+        if (r.serviceDone || (r.service != null && r.service.trim().length() > 0)) detailsText.append(" · служение");
         details.setText(detailsText.toString());
         marks.setText(marksLine(r));
         rounds.setText(roundsLabel(r.rounds));
@@ -121,7 +121,7 @@ public class ReportAdapter extends BaseAdapter {
 
     private String marksLine(Report r) {
         StringBuilder sb = new StringBuilder();
-        sb.append("пункты ").append(r.checkedCount()).append("/5");
+        sb.append("пункты ").append(r.checkedCount()).append("/6");
         if (r.mangalaArati) sb.append(" · арати");
         if (r.lecture) sb.append(" · лекция");
         if (r.prasadam) sb.append(" · прасад");
@@ -136,7 +136,7 @@ public class ReportAdapter extends BaseAdapter {
             if (r.wakeEarly && r.wakeMinute < 0) sb.append(" · 5:00");
             if (r.sleepEarly && r.bedtimeMinute < 0) sb.append(" · 22:00");
         }
-        if (r.service != null && r.service.trim().length() > 0) sb.append(" · служение");
+        if (r.serviceDone || (r.service != null && r.service.trim().length() > 0)) sb.append(" · служение");
         return sb.toString();
     }
 

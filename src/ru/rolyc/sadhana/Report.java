@@ -29,14 +29,15 @@ public class Report {
     public boolean mangalaArati = false; // мангала-арати
     public boolean lecture = false;      // лекция / класс
     public boolean prasadam = false;     // только прасад
-    public String service = "";     // служение
+    public boolean serviceDone = false;  // служение (регулярный пункт)
+    public String service = "";     // служение, подробности
     public String notes = "";       // заметки
     public long updatedAt = 0L;     // время последнего изменения, millis
 
     public Report() {
     }
 
-    /** Сколько из пяти регулярных пунктов отмечено. */
+    /** Сколько из шести регулярных пунктов отмечено. */
     public int checkedCount() {
         int n = 0;
         if (wakeEarly) n++;
@@ -44,6 +45,7 @@ public class Report {
         if (mangalaArati) n++;
         if (lecture) n++;
         if (prasadam) n++;
+        if (serviceDone) n++;
         return n;
     }
 
@@ -52,7 +54,7 @@ public class Report {
         int s = checkedCount();
         if (rounds >= TARGET_ROUNDS) s++;
         if (readingMin > 0) s++;
-        return s; // максимум 7
+        return s; // максимум 8
     }
 
     public Report copy() {
@@ -67,6 +69,7 @@ public class Report {
         r.mangalaArati = mangalaArati;
         r.lecture = lecture;
         r.prasadam = prasadam;
+        r.serviceDone = serviceDone;
         r.service = service;
         r.notes = notes;
         r.updatedAt = updatedAt;

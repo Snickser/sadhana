@@ -13,7 +13,7 @@ import java.util.List;
 public class ReportsDb extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "sadhana.db";
-    private static final int DB_VERSION = 2;
+    private static final int DB_VERSION = 3;
     public static final String TABLE = "reports";
 
     public ReportsDb(Context ctx) {
@@ -34,6 +34,7 @@ public class ReportsDb extends SQLiteOpenHelper {
                 + "mangala_arati INTEGER NOT NULL DEFAULT 0,"
                 + "lecture INTEGER NOT NULL DEFAULT 0,"
                 + "prasadam INTEGER NOT NULL DEFAULT 0,"
+                + "service_done INTEGER NOT NULL DEFAULT 0,"
                 + "service TEXT NOT NULL DEFAULT '',"
                 + "notes TEXT NOT NULL DEFAULT '',"
                 + "updated_at INTEGER NOT NULL DEFAULT 0)");
@@ -44,6 +45,11 @@ public class ReportsDb extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN bedtime_minute INTEGER NOT NULL DEFAULT -1");
             db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN wake_minute INTEGER NOT NULL DEFAULT -1");
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN service_done INTEGER NOT NULL DEFAULT 0");
+            // Раньше служение отмечалось только текстом — считаем такие записи выполненными.
+            db.execSQL("UPDATE " + TABLE + " SET service_done = 1 WHERE TRIM(service) <> ''");
         }
     }
 
@@ -102,6 +108,7 @@ public class ReportsDb extends SQLiteOpenHelper {
         cv.put("mangala_arati", r.mangalaArati ? 1 : 0);
         cv.put("lecture", r.lecture ? 1 : 0);
         cv.put("prasadam", r.prasadam ? 1 : 0);
+        cv.put("service_done", r.serviceDone ? 1 : 0);
         cv.put("service", r.service == null ? "" : r.service);
         cv.put("notes", r.notes == null ? "" : r.notes);
         cv.put("updated_at", r.updatedAt);
@@ -186,6 +193,12 @@ public class ReportsDb extends SQLiteOpenHelper {
         r.lecture = c.getInt(c.getColumnIndexOrThrow("lecture")) != 0;
         r.prasadam = c.getInt(c.getColumnIndexOrThrow("prasadam")) != 0;
         r.service = c.getString(c.getColumnIndexOrThrow("service"));
+        int serviceDoneIdx = c.getColumnIndex("service_done");
+        if (serviceDoneIdx >= 0) {
+            r.serviceDone = c.getInt(serviceDoneIdx) != 0;
+        } else {
+            r.serviceDone = r.service != null && r.service.trim().length() > 0;
+        }
         r.notes = c.getString(c.getColumnIndexOrThrow("notes"));
         r.updatedAt = c.getLong(c.getColumnIndexOrThrow("updated_at"));
         return r;

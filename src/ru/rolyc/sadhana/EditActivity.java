@@ -39,6 +39,7 @@ public class EditActivity extends Activity {
     private CheckBox cbArati;
     private CheckBox cbLecture;
     private CheckBox cbPrasadam;
+    private CheckBox cbService;
     private Button btnDelete;
 
     private final SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
@@ -93,6 +94,7 @@ public class EditActivity extends Activity {
         cbArati = (CheckBox) findViewById(R.id.cbArati);
         cbLecture = (CheckBox) findViewById(R.id.cbLecture);
         cbPrasadam = (CheckBox) findViewById(R.id.cbPrasadam);
+        cbService = (CheckBox) findViewById(R.id.cbService);
         btnDelete = (Button) findViewById(R.id.btnDelete);
 
         Button pick = (Button) findViewById(R.id.btnPickDate);
@@ -259,6 +261,7 @@ public class EditActivity extends Activity {
                 cbArati.setChecked(false);
                 cbLecture.setChecked(false);
                 cbPrasadam.setChecked(false);
+                cbService.setChecked(false);
                 inService.setText("");
                 inNotes.setText("");
             }
@@ -279,6 +282,7 @@ public class EditActivity extends Activity {
         cbArati.setChecked(r.mangalaArati);
         cbLecture.setChecked(r.lecture);
         cbPrasadam.setChecked(r.prasadam);
+        cbService.setChecked(r.serviceDone);
         inService.setText(r.service);
         inNotes.setText(withNotes ? r.notes : "");
     }
@@ -411,6 +415,7 @@ public class EditActivity extends Activity {
         r.mangalaArati = cbArati.isChecked();
         r.lecture = cbLecture.isChecked();
         r.prasadam = cbPrasadam.isChecked();
+        r.serviceDone = cbService.isChecked();
         r.service = inService.getText().toString().trim();
         r.notes = inNotes.getText().toString().trim();
         return r;

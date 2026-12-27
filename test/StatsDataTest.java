@@ -18,6 +18,7 @@ public class StatsDataTest {
         emptyInput();
         singleDay();
         sleepSeries();
+        servicePoint();
 
         System.out.println("\n=== passed: " + passed + ", failed: " + failed + " ===");
         if (failed > 0) System.exit(1);
@@ -159,6 +160,15 @@ public class StatsDataTest {
                 && empty.avgBedtimeMinute == -1 && empty.avgWakeMinute == -1);
         check("сон: массивы без данных", empty.sleepMin[0] == 0
                 && empty.bedtimeMinute[0] == -1 && empty.wakeMinute[0] == -1);
+    }
+
+    static void servicePoint() {
+        Report rep = new Report();
+        rep.date = "2026-11-23";
+        rep.serviceDone = true;
+        check("служение считается регулярным пунктом", rep.checkedCount() == 1);
+        rep.serviceDone = false;
+        check("без служения — ноль пунктов", rep.checkedCount() == 0);
     }
 
     static void check(String name, boolean ok) {

@@ -49,7 +49,7 @@ public class ReportJsonTest {
             check("roundtrip date #" + i, a.date.equals(b.date));
             check("roundtrip rounds #" + i, a.rounds == b.rounds);
             check("roundtrip reading #" + i, a.readingMin == b.readingMin);
-            check("roundtrip flags #" + i, a.mangalaArati == b.mangalaArati && a.lecture == b.lecture && a.prasadam == b.prasadam);
+            check("roundtrip flags #" + i, a.mangalaArati == b.mangalaArati && a.lecture == b.lecture && a.prasadam == b.prasadam && a.serviceDone == b.serviceDone);
             check("roundtrip sleep times #" + i, a.bedtimeMinute == b.bedtimeMinute && a.wakeMinute == b.wakeMinute);
             check("roundtrip service #" + i, a.service.equals(b.service));
             check("roundtrip notes #" + i, a.notes.equals(b.notes));
@@ -126,6 +126,10 @@ public class ReportJsonTest {
         check("tolerant: 'да' как boolean", r.wakeEarly);
         check("tolerant: 1 как boolean", r.sleepEarly);
         check("tolerant: 'true' как boolean", r.mangalaArati);
+        Report legacy = ReportJson.fromJson("{\"date\":\"2026-04-02\",\"service\":\"уборка\"}").get(0);
+        check("старый импорт: служение из текста", legacy.serviceDone);
+        Report explicit = ReportJson.fromJson("{\"date\":\"2026-04-03\",\"service\":\"уборка\",\"service_done\":false}").get(0);
+        check("явный service_done=false уважается", !explicit.serviceDone);
     }
 
     static void testBrokenJson() {
@@ -193,6 +197,7 @@ public class ReportJsonTest {
         r.mangalaArati = arati;
         r.lecture = lecture;
         r.prasadam = prasadam;
+        r.serviceDone = service != null && !service.isEmpty();
         r.service = service;
         r.notes = notes;
         r.updatedAt = 1732300000000L;
