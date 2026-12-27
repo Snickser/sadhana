@@ -1,9 +1,12 @@
 package ru.rolyc.sadhana;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 
 /** Экран графиков: круги джапы, регулярные пункты, чтение — по дням за период. */
@@ -41,6 +44,13 @@ public class StatsActivity extends Activity {
             }
         });
 
+        findViewById(R.id.btnChartTargets).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showTargetsDialog();
+            }
+        });
+
         wirePeriod(R.id.btnPeriod7, 7);
         wirePeriod(R.id.btnPeriod30, 30);
         wirePeriod(R.id.btnPeriod90, 90);
@@ -61,8 +71,10 @@ public class StatsActivity extends Activity {
 
     private void render() {
         StatsData d = StatsData.build(db.all(), StatsData.todayIso(), period);
+        int targetRounds = StatsPrefs.targetRounds(this);
+        int targetSleepMin = StatsPrefs.targetSleepMin(this);
 
-        chartRounds.setData(d.rounds, d.labels, d.present, Report.TARGET_ROUNDS,
+        chartRounds.setData(d.rounds, d.labels, d.present, targetRounds,
                 "Круги джапы", "");
         chartPoints.setData(d.points, d.labels, d.present, 5,
                 "Регулярные пункты", "из 5");
@@ -70,7 +82,7 @@ public class StatsActivity extends Activity {
                 "Чтение, минут", "мин");
         chartPoints.setBarColor(0xFF4F6B3A);
         chartReading.setBarColor(0xFF2E6E6A);
-        chartSleep.setData(d.sleepMin, d.labels, d.present, 360,
+        chartSleep.setData(d.sleepMin, d.labels, d.present, targetSleepMin,
                 "Сон", "ч:мин");
         chartSleep.setBarColor(0xFF5B4A8B);
         chartSleep.setDurationFormat(true);
@@ -103,6 +115,37 @@ public class StatsActivity extends Activity {
             if (d.avgWakeMinute >= 0) sb.append(" · подъём ").append(clockLabel(d.avgWakeMinute));
         }
         summary.setText(sb.toString());
+    }
+
+    private void showTargetsDialog() {
+        View content = getLayoutInflater().inflate(R.layout.dialog_chart_targets, null);
+        final EditText inRounds = (EditText) content.findViewById(R.id.inTargetRounds);
+        final EditText inHours = (EditText) content.findViewById(R.id.inTargetSleepHours);
+        final EditText inMinutes = (EditText) content.findViewById(R.id.inTargetSleepMinutes);
+
+        int rounds = StatsPrefs.targetRounds(this);
+        int sleepMin = StatsPrefs.targetSleepMin(this);
+        inRounds.setText(String.valueOf(rounds));
+        inHours.setText(String.valueOf(sleepMin / 60));
+        inMinutes.setText(String.valueOf(sleepMin % 60));
+
+        new AlertDialog.Builder(this)
+                .setTitle("Пунктирные линии")
+                .setView(content)
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Сохранить", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        int newRounds = ChartTargets.rounds(
+                                Num.parse(inRounds.getText().toString()));
+                        int hours = Num.clamp(Num.parse(inHours.getText().toString()), 0, 24);
+                        int minutes = Num.clamp(Num.parse(inMinutes.getText().toString()), 0, 59);
+                        int newSleep = ChartTargets.sleepMinutes(hours, minutes);
+                        StatsPrefs.saveTargets(StatsActivity.this, newRounds, newSleep);
+                        render();
+                    }
+                })
+                .show();
     }
 
     private String formatDuration(int totalMinutes) {

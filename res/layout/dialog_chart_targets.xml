@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="20dp"
+    android:paddingRight="20dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Где рисовать пунктир на графиках:"
+        android:textColor="@color/ink"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Круги джапы"
+        android:textColor="@color/ink"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/inTargetRounds"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:inputType="number"
+        android:maxLength="3"
+        android:gravity="center"
+        android:textSize="18sp"
+        android:textColor="@color/ink"
+        android:hint="16"
+        android:selectAllOnFocus="true"
+        android:background="@drawable/card_bg"
+        android:padding="12dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Сон"
+        android:textColor="@color/ink"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="4dp">
+
+        <EditText
+            android:id="@+id/inTargetSleepHours"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:maxLength="2"
+            android:gravity="center"
+            android:textSize="18sp"
+            android:textColor="@color/ink"
+            android:hint="6"
+            android:selectAllOnFocus="true"
+            android:background="@drawable/card_bg"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:layout_marginRight="8dp"
+            android:text="ч"
+            android:textColor="@color/ink_soft"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/inTargetSleepMinutes"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:maxLength="2"
+            android:gravity="center"
+            android:textSize="18sp"
+            android:textColor="@color/ink"
+            android:hint="0"
+            android:selectAllOnFocus="true"
+            android:background="@drawable/card_bg"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:text="мин"
+            android:textColor="@color/ink_soft"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvTargetsHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="По умолчанию: 16 кругов и 6 часов сна."
+        android:textColor="@color/ink_soft"
+        android:textSize="12sp" />
+</LinearLayout>

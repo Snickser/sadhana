@@ -37,6 +37,26 @@
             android:fontFamily="serif"
             android:textStyle="bold" />
 
+        <Button
+            android:id="@+id/btnChartTargets"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginRight="8dp"
+            android:minWidth="0dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:text="Пунктир"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:stateListAnimator="@null"
+            android:elevation="0dp"
+            android:includeFontPadding="false"
+            android:gravity="center"
+            android:background="@drawable/btn_gold"
+            android:textColor="@color/maroon" />
+
         <ImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
