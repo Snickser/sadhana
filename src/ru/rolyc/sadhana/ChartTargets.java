@@ -31,11 +31,4 @@ public final class ChartTargets {
     public static int readingMinutes(int value) {
         return value > 0 ? Num.clamp(value, 1, Num.MAX_MINUTES) : DEFAULT_READING_MINUTES;
     }
-
-    /** Чтение, заданное часами и минутами. */
-    public static int readingMinutes(int hours, int minutes) {
-        int h = Num.clamp(hours, 0, 24);
-        int m = Num.clamp(minutes, 0, 59);
-        return readingMinutes(h * 60 + m);
-    }
 }

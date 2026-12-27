@@ -123,8 +123,7 @@ public class StatsActivity extends Activity {
         final EditText inRounds = (EditText) content.findViewById(R.id.inTargetRounds);
         final EditText inHours = (EditText) content.findViewById(R.id.inTargetSleepHours);
         final EditText inMinutes = (EditText) content.findViewById(R.id.inTargetSleepMinutes);
-        final EditText inReadHours = (EditText) content.findViewById(R.id.inTargetReadingHours);
-        final EditText inReadMinutes = (EditText) content.findViewById(R.id.inTargetReadingMinutes);
+        final EditText inReadMin = (EditText) content.findViewById(R.id.inTargetReadingMin);
 
         int rounds = StatsPrefs.targetRounds(this);
         int sleepMin = StatsPrefs.targetSleepMin(this);
@@ -132,8 +131,7 @@ public class StatsActivity extends Activity {
         inRounds.setText(String.valueOf(rounds));
         inHours.setText(String.valueOf(sleepMin / 60));
         inMinutes.setText(String.valueOf(sleepMin % 60));
-        inReadHours.setText(String.valueOf(readingMin / 60));
-        inReadMinutes.setText(String.valueOf(readingMin % 60));
+        inReadMin.setText(String.valueOf(readingMin));
 
         new AlertDialog.Builder(this)
                 .setTitle("Цели")
@@ -147,9 +145,8 @@ public class StatsActivity extends Activity {
                         int hours = Num.clamp(Num.parse(inHours.getText().toString()), 0, 24);
                         int minutes = Num.clamp(Num.parse(inMinutes.getText().toString()), 0, 59);
                         int newSleep = ChartTargets.sleepMinutes(hours, minutes);
-                        int readHours = Num.clamp(Num.parse(inReadHours.getText().toString()), 0, 24);
-                        int readMinutes = Num.clamp(Num.parse(inReadMinutes.getText().toString()), 0, 59);
-                        int newReading = ChartTargets.readingMinutes(readHours, readMinutes);
+                        int newReading = ChartTargets.readingMinutes(
+                                Num.parse(inReadMin.getText().toString()));
                         StatsPrefs.saveTargets(StatsActivity.this, newRounds, newSleep, newReading);
                         render();
                     }

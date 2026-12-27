@@ -40,10 +40,10 @@ public class ChartTargetsTest {
     }
 
     static void reading() {
-        check("2 ч → 120", ChartTargets.readingMinutes(2, 0) == 120);
-        check("1 ч 30 мин → 90", ChartTargets.readingMinutes(1, 30) == 90);
-        check("0 ч 0 мин → 120", ChartTargets.readingMinutes(0, 0) == 120);
-        check("слишком долгое чтение → 1440", ChartTargets.readingMinutes(25, 70) == 1440);
+        check("120 минут", ChartTargets.readingMinutes(120) == 120);
+        check("90 минут", ChartTargets.readingMinutes(90) == 90);
+        check("пустое чтение → 120", ChartTargets.readingMinutes(0) == 120);
+        check("слишком долгое чтение → 1440", ChartTargets.readingMinutes(5000) == 1440);
     }
 
     static void check(String name, boolean ok) {
