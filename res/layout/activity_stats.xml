@@ -45,7 +45,7 @@
             android:minWidth="0dp"
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
-            android:text="Пунктир"
+            android:text="Цели"
             android:textSize="12sp"
             android:textStyle="bold"
             android:insetTop="0dp"

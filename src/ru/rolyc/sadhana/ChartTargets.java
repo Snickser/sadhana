@@ -1,10 +1,11 @@
 package ru.rolyc.sadhana;
 
-/** Значения пунктирных линий на графиках: круги джапы и длительность сна. */
+/** Цели пунктирных линий на графиках: круги джапы, сон и чтение. */
 public final class ChartTargets {
 
     public static final int DEFAULT_ROUNDS = 16;
     public static final int DEFAULT_SLEEP_MINUTES = 6 * 60;
+    public static final int DEFAULT_READING_MINUTES = 2 * 60;
 
     private ChartTargets() {
     }
@@ -24,5 +25,17 @@ public final class ChartTargets {
         int h = Num.clamp(hours, 0, 24);
         int m = Num.clamp(minutes, 0, 59);
         return sleepMinutes(h * 60 + m);
+    }
+
+    /** Чтение для пунктира в минутах: пусто/ноль → значение по умолчанию. */
+    public static int readingMinutes(int value) {
+        return value > 0 ? Num.clamp(value, 1, Num.MAX_MINUTES) : DEFAULT_READING_MINUTES;
+    }
+
+    /** Чтение, заданное часами и минутами. */
+    public static int readingMinutes(int hours, int minutes) {
+        int h = Num.clamp(hours, 0, 24);
+        int m = Num.clamp(minutes, 0, 59);
+        return readingMinutes(h * 60 + m);
     }
 }

@@ -11,7 +11,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Где рисовать пунктир на графиках:"
+        android:text="Цели пунктирных линий на графиках:"
         android:textColor="@color/ink"
         android:textSize="14sp" />
 
@@ -102,11 +102,74 @@
     </LinearLayout>
 
     <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Чтение"
+        android:textColor="@color/ink"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="4dp">
+
+        <EditText
+            android:id="@+id/inTargetReadingHours"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:maxLength="2"
+            android:gravity="center"
+            android:textSize="18sp"
+            android:textColor="@color/ink"
+            android:hint="2"
+            android:selectAllOnFocus="true"
+            android:background="@drawable/card_bg"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:layout_marginRight="8dp"
+            android:text="ч"
+            android:textColor="@color/ink_soft"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/inTargetReadingMinutes"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:maxLength="2"
+            android:gravity="center"
+            android:textSize="18sp"
+            android:textColor="@color/ink"
+            android:hint="0"
+            android:selectAllOnFocus="true"
+            android:background="@drawable/card_bg"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:text="мин"
+            android:textColor="@color/ink_soft"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView
         android:id="@+id/tvTargetsHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="По умолчанию: 16 кругов и 6 часов сна."
+        android:text="По умолчанию: 16 кругов, 6 часов сна и 2 часа чтения."
         android:textColor="@color/ink_soft"
         android:textSize="12sp" />
 </LinearLayout>
