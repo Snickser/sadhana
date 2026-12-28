@@ -41,12 +41,12 @@
     </style>
 
     <style name="AppTheme.Turmeric" parent="AppTheme">
-        <item name="android:colorPrimary">#C0A00A</item>
-        <item name="android:colorPrimaryDark">#7E6406</item>
-        <item name="themePrimary">#C0A00A</item>
-        <item name="themePrimaryLight">#D4B414</item>
-        <item name="themePrimaryDark">#7E6406</item>
-        <item name="themeButtonEnd">#A28208</item>
+        <item name="android:colorPrimary">#C9A227</item>
+        <item name="android:colorPrimaryDark">#8E6C14</item>
+        <item name="themePrimary">#C9A227</item>
+        <item name="themePrimaryLight">#D4AF37</item>
+        <item name="themePrimaryDark">#8E6C14</item>
+        <item name="themeButtonEnd">#B08A1C</item>
     </style>
 
     <style name="AppTheme.Eggplant" parent="AppTheme">
