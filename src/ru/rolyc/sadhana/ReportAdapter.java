@@ -74,10 +74,10 @@ public class ReportAdapter extends BaseAdapter {
         String lastMonth = null;
         for (Report r : data) {
             String month = monthLabel(r.date);
-            if (month.length() > 0 && !month.equals(lastMonth)) {
+            if (lastMonth != null && month.length() > 0 && !month.equals(lastMonth)) {
                 rows.add(new Row(null, month));
-                lastMonth = month;
             }
+            if (month.length() > 0) lastMonth = month;
             rows.add(new Row(r, null));
         }
         notifyDataSetChanged();
