@@ -27,6 +27,16 @@
         android:textColor="@color/maroon" />
 
     <Button
+        android:id="@+id/btnMenuTheme"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/menu_theme"
+        android:textSize="13sp"
+        android:background="@drawable/btn_gold"
+        android:textColor="@color/maroon" />
+
+    <Button
         android:id="@+id/btnMenuExport"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

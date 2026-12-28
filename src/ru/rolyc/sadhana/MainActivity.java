@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeManager.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -143,6 +144,13 @@ public class MainActivity extends Activity {
                 checkForUpdates();
             }
         });
+        content.findViewById(R.id.btnMenuTheme).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+                showThemeDialog();
+            }
+        });
         content.findViewById(R.id.btnMenuExport).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -171,6 +179,23 @@ public class MainActivity extends Activity {
             }
         });
         dlg.show();
+    }
+
+    private void showThemeDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.menu_theme)
+                .setSingleChoiceItems(ThemeManager.THEME_NAMES, ThemeManager.theme(this),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                boolean changed = ThemeManager.theme(MainActivity.this) != which;
+                                ThemeManager.setTheme(MainActivity.this, which);
+                                dialog.dismiss();
+                                if (changed) recreate();
+                            }
+                        })
+                .setNegativeButton("Отмена", null)
+                .show();
     }
 
     private String currentVersionName() {

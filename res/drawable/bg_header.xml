@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Шапка: шафрановый градиент с золотой линией по низу, без скруглений -->
+<!-- Шапка: градиент выбранной палитры с золотой линией по низу, без скруглений -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#D9611B"
-                android:centerColor="#C1440E"
-                android:endColor="#8C2E08" />
+                android:startColor="?attr/themePrimaryLight"
+                android:centerColor="?attr/themePrimary"
+                android:endColor="?attr/themePrimaryDark" />
         </shape>
     </item>
     <item

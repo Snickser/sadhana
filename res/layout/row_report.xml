@@ -21,7 +21,7 @@
             android:id="@+id/rowBar"
             android:layout_width="4dp"
             android:layout_height="match_parent"
-            android:background="@color/kesar"
+            android:background="?attr/themePrimary"
             android:visibility="gone" />
 
         <LinearLayout

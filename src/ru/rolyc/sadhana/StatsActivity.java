@@ -26,6 +26,7 @@ public class StatsActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeManager.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_stats);
 
@@ -77,6 +78,7 @@ public class StatsActivity extends Activity {
 
         chartRounds.setData(d.rounds, d.labels, d.present, targetRounds,
                 "Круги джапы", "");
+        chartRounds.setBarColor(ThemeManager.primaryColor(this));
         chartPoints.setData(d.points, d.labels, d.present, 6,
                 "Регулярные пункты", "из 6");
         chartReading.setData(d.readingMin, d.labels, d.present, targetReadingMin,
@@ -87,6 +89,7 @@ public class StatsActivity extends Activity {
                 "Сон", "ч:мин");
         chartSleep.setBarColor(0xFF5B4A8B);
         chartSleep.setDurationFormat(true);
+        chartSleepSchedule.setBedColor(ThemeManager.primaryColor(this));
         chartSleepSchedule.setData(d.bedtimeMinute, d.wakeMinute, d.labels, "Режим сна");
 
         highlightPeriodButtons();
@@ -166,11 +169,13 @@ public class StatsActivity extends Activity {
     private void highlightPeriodButtons() {
         int[] ids = {R.id.btnPeriod7, R.id.btnPeriod30, R.id.btnPeriod90};
         int[] days = {7, 30, 90};
+        int activeColor = ThemeManager.primaryColor(this);
+        int inactiveColor = 0xFFF7E9CE;
         for (int i = 0; i < ids.length; i++) {
             Button b = (Button) findViewById(ids[i]);
             boolean active = days[i] == period;
             b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    active ? 0xFFC1440E : 0xFFF7E9CE));
+                    active ? activeColor : inactiveColor));
             b.setTextColor(active ? 0xFFFFFFFF : 0xFF6B1F1F);
         }
     }

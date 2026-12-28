@@ -27,9 +27,9 @@ public class SleepScheduleView extends View {
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    private static final int BED_COLOR = 0xFFC1440E;
     private static final int WAKE_COLOR = 0xFF2E6E6A;
     private static final int TEXT_COLOR = 0xFF8A6A52;
+    private int bedColor = 0xFFC1440E;
 
     private float density;
 
@@ -54,6 +54,11 @@ public class SleepScheduleView extends View {
         titlePaint.setFakeBoldText(true);
         linePaint.setStrokeWidth(dp(1.6f));
         linePaint.setStyle(Paint.Style.STROKE);
+    }
+
+    public void setBedColor(int color) {
+        this.bedColor = color;
+        invalidate();
     }
 
     public void setData(int[] bedtime, int[] wake, String[] labels, String title) {
@@ -133,7 +138,7 @@ public class SleepScheduleView extends View {
 
         float slot = plotW / n;
         float dotRadius = Math.max(dp(1.3f), Math.min(dp(2.4f), slot * 0.25f));
-        drawSeries(canvas, bedtime, BED_COLOR, left, slot, bottom, plotH,
+        drawSeries(canvas, bedtime, bedColor, left, slot, bottom, plotH,
                 minRel, maxRel, dotRadius);
         drawSeries(canvas, wake, WAKE_COLOR, left, slot, bottom, plotH,
                 minRel, maxRel, dotRadius);
@@ -188,7 +193,7 @@ public class SleepScheduleView extends View {
                 + dot + gap + text.measureText(wakeLabel);
         float x = right - total;
         float cy = dp(11);
-        paint.setColor(BED_COLOR);
+        paint.setColor(bedColor);
         paint.setStyle(Paint.Style.FILL);
         canvas.drawCircle(x + dot / 2f, cy, dot / 2f, paint);
         x += dot + gap;

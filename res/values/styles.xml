@@ -7,6 +7,37 @@
         <item name="android:windowBackground">#FDF6E6</item>
         <item name="android:textColorPrimary">#3B2416</item>
         <item name="android:textColorSecondary">#8A6A52</item>
+        <item name="themePrimary">#C1440E</item>
+        <item name="themePrimaryLight">#D9611B</item>
+        <item name="themePrimaryDark">#8C2E08</item>
+        <item name="themeButtonEnd">#A93609</item>
+    </style>
+
+    <style name="AppTheme.Tulasi" parent="AppTheme">
+        <item name="android:colorPrimary">#4F6B3A</item>
+        <item name="android:colorPrimaryDark">#2E4F2A</item>
+        <item name="themePrimary">#4F6B3A</item>
+        <item name="themePrimaryLight">#6E9157</item>
+        <item name="themePrimaryDark">#2E4F2A</item>
+        <item name="themeButtonEnd">#355F2E</item>
+    </style>
+
+    <style name="AppTheme.Peacock" parent="AppTheme">
+        <item name="android:colorPrimary">#2E6E6A</item>
+        <item name="android:colorPrimaryDark">#1E4D4A</item>
+        <item name="themePrimary">#2E6E6A</item>
+        <item name="themePrimaryLight">#4B9992</item>
+        <item name="themePrimaryDark">#1E4D4A</item>
+        <item name="themeButtonEnd">#245853</item>
+    </style>
+
+    <style name="AppTheme.Bordeaux" parent="AppTheme">
+        <item name="android:colorPrimary">#8C2E2E</item>
+        <item name="android:colorPrimaryDark">#4A1414</item>
+        <item name="themePrimary">#8C2E2E</item>
+        <item name="themePrimaryLight">#B54848</item>
+        <item name="themePrimaryDark">#4A1414</item>
+        <item name="themeButtonEnd">#5E1414</item>
     </style>
 
     <!-- Заголовок шапки: «Садхана» с санскритской подписью -->
