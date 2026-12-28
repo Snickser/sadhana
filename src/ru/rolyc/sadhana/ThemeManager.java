@@ -11,13 +11,17 @@ public final class ThemeManager {
     private static final String NAME = "sadhana_settings";
     private static final String KEY_THEME = "theme_palette";
 
-    public static final String[] THEME_NAMES = {"Шафран", "Туласи", "Павлин", "Бордо"};
+    public static final String[] THEME_NAMES = {
+            "Шафран", "Туласи", "Павлин", "Бордо", "Куркума", "Баклажан"
+    };
 
     private static final int[] THEME_STYLES = {
             R.style.AppTheme,
             R.style.AppTheme_Tulasi,
             R.style.AppTheme_Peacock,
-            R.style.AppTheme_Bordeaux
+            R.style.AppTheme_Bordeaux,
+            R.style.AppTheme_Turmeric,
+            R.style.AppTheme_Eggplant
     };
 
     private ThemeManager() {

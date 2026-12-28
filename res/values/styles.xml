@@ -40,6 +40,24 @@
         <item name="themeButtonEnd">#5E1414</item>
     </style>
 
+    <style name="AppTheme.Turmeric" parent="AppTheme">
+        <item name="android:colorPrimary">#9C6B10</item>
+        <item name="android:colorPrimaryDark">#6B4A08</item>
+        <item name="themePrimary">#9C6B10</item>
+        <item name="themePrimaryLight">#B8860B</item>
+        <item name="themePrimaryDark">#6B4A08</item>
+        <item name="themeButtonEnd">#7F540C</item>
+    </style>
+
+    <style name="AppTheme.Eggplant" parent="AppTheme">
+        <item name="android:colorPrimary">#5E2A72</item>
+        <item name="android:colorPrimaryDark">#3B174A</item>
+        <item name="themePrimary">#5E2A72</item>
+        <item name="themePrimaryLight">#7E4696</item>
+        <item name="themePrimaryDark">#3B174A</item>
+        <item name="themeButtonEnd">#4C1E5C</item>
+    </style>
+
     <!-- Заголовок шапки: «Садхана» с санскритской подписью -->
     <style name="HeaderTitle">
         <item name="android:textColor">#FFF8E7</item>
