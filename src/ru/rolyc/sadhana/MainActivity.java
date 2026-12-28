@@ -64,13 +64,16 @@ public class MainActivity extends Activity {
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                openEditor(adapter.getItem(position).date);
+                Report r = adapter.getItem(position);
+                if (r != null) openEditor(r.date);
             }
         });
         list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
-                confirmDelete(adapter.getItem(position));
+                Report r = adapter.getItem(position);
+                if (r == null) return false;
+                confirmDelete(r);
                 return true;
             }
         });

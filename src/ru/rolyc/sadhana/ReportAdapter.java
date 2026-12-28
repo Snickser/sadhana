@@ -25,9 +25,32 @@ public class ReportAdapter extends BaseAdapter {
 
     private final LayoutInflater inflater;
     private final List<Report> data = new ArrayList<Report>();
+    private final List<Row> rows = new ArrayList<Row>();
     private final Map<String, Integer> sleepByDate = new HashMap<String, Integer>();
     private final SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
     private final SimpleDateFormat human = new SimpleDateFormat("d MMMM yyyy, EEEE", new Locale("ru", "RU"));
+
+    private static final String[] MONTHS = {
+            "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+            "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    };
+
+    private static final int TYPE_REPORT = 0;
+    private static final int TYPE_MONTH = 1;
+
+    private static class Row {
+        final Report report;
+        final String month;
+
+        Row(Report report, String month) {
+            this.report = report;
+            this.month = month;
+        }
+
+        boolean isMonth() {
+            return report == null;
+        }
+    }
 
     public ReportAdapter(Context ctx) {
         this.inflater = LayoutInflater.from(ctx);
@@ -47,7 +70,28 @@ public class ReportAdapter extends BaseAdapter {
                 if (sleep > 0) sleepByDate.put(r.date, Integer.valueOf(sleep));
             }
         }
+        rows.clear();
+        String lastMonth = null;
+        for (Report r : data) {
+            String month = monthLabel(r.date);
+            if (month.length() > 0 && !month.equals(lastMonth)) {
+                rows.add(new Row(null, month));
+                lastMonth = month;
+            }
+            rows.add(new Row(r, null));
+        }
         notifyDataSetChanged();
+    }
+
+    private String monthLabel(String isoDate) {
+        try {
+            int month = Integer.parseInt(isoDate.substring(5, 7)) - 1;
+            String year = isoDate.substring(0, 4);
+            if (month >= 0 && month < MONTHS.length) return MONTHS[month] + " " + year;
+        } catch (Exception ignored) {
+            // некорректная дата — заголовок не рисуем
+        }
+        return "";
     }
 
     /** Дата предыдущего календарного дня. */
@@ -66,12 +110,12 @@ public class ReportAdapter extends BaseAdapter {
 
     @Override
     public int getCount() {
-        return data.size();
+        return rows.size();
     }
 
     @Override
     public Report getItem(int position) {
-        return data.get(position);
+        return rows.get(position).report;
     }
 
     @Override
@@ -80,10 +124,35 @@ public class ReportAdapter extends BaseAdapter {
     }
 
     @Override
+    public int getViewTypeCount() {
+        return 2;
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return rows.get(position).isMonth() ? TYPE_MONTH : TYPE_REPORT;
+    }
+
+    @Override
     public View getView(int position, View convertView, ViewGroup parent) {
+        Row row = rows.get(position);
+        if (row.isMonth()) {
+            View v = convertView;
+            if (v == null || v.findViewById(R.id.rowMonth) == null) {
+                v = inflater.inflate(R.layout.row_month, parent, false);
+            }
+            TextView month = (TextView) v.findViewById(R.id.rowMonth);
+            month.setText(row.month);
+            v.setEnabled(false);
+            return v;
+        }
+
         View v = convertView;
-        if (v == null) v = inflater.inflate(R.layout.row_report, parent, false);
-        Report r = data.get(position);
+        if (v == null || v.findViewById(R.id.rowDate) == null) {
+            v = inflater.inflate(R.layout.row_report, parent, false);
+        }
+        v.setEnabled(true);
+        Report r = row.report;
 
         TextView date = (TextView) v.findViewById(R.id.rowDate);
         TextView details = (TextView) v.findViewById(R.id.rowDetails);
