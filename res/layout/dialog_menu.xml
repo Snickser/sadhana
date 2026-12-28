@@ -65,14 +65,4 @@
         android:textSize="13sp"
         android:background="@drawable/btn_danger"
         android:textColor="@color/white" />
-
-    <Button
-        android:id="@+id/btnMenuClose"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="Закрыть"
-        android:textSize="13sp"
-        android:background="@drawable/btn_gold"
-        android:textColor="@color/ink" />
 </LinearLayout>

@@ -135,6 +135,7 @@ public class MainActivity extends Activity {
         final AlertDialog dlg = new AlertDialog.Builder(this)
                 .setTitle(R.string.menu_title)
                 .setView(content)
+                .setNegativeButton("Закрыть", null)
                 .create();
 
         content.findViewById(R.id.btnMenuUpdates).setOnClickListener(new View.OnClickListener() {
@@ -170,12 +171,6 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 dlg.dismiss();
                 confirmDeleteAll();
-            }
-        });
-        content.findViewById(R.id.btnMenuClose).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dlg.dismiss();
             }
         });
         dlg.show();
