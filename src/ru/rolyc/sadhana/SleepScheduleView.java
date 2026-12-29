@@ -2,6 +2,7 @@ package ru.rolyc.sadhana;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.util.AttributeSet;
 import android.view.View;
@@ -20,11 +21,14 @@ public class SleepScheduleView extends View {
     private int[] wake = new int[0];
     private String[] labels = new String[0];
     private String title = "";
+    private int targetBedtime = -1;
+    private int targetWake = -1;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint grid = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint targetPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private static final int WAKE_COLOR = 0xFF2E6E6A;
@@ -54,10 +58,20 @@ public class SleepScheduleView extends View {
         titlePaint.setFakeBoldText(true);
         linePaint.setStrokeWidth(dp(1.6f));
         linePaint.setStyle(Paint.Style.STROKE);
+        targetPaint.setStrokeWidth(dp(1.3f));
+        targetPaint.setStyle(Paint.Style.STROKE);
+        targetPaint.setPathEffect(new DashPathEffect(new float[]{dp(5), dp(4)}, 0));
     }
 
     public void setBedColor(int color) {
         this.bedColor = color;
+        invalidate();
+    }
+
+    /** Пунктирные линии целей: время отбоя и подъёма; -1 — не рисовать. */
+    public void setTargets(int bedtimeMinute, int wakeMinute) {
+        this.targetBedtime = (bedtimeMinute >= 0 && bedtimeMinute < 1440) ? bedtimeMinute : -1;
+        this.targetWake = (wakeMinute >= 0 && wakeMinute < 1440) ? wakeMinute : -1;
         invalidate();
     }
 
@@ -115,6 +129,16 @@ public class SleepScheduleView extends View {
             if (rel < minRel) minRel = rel;
             if (rel > maxRel) maxRel = rel;
         }
+        if (targetBedtime >= 0) {
+            int rel = relativeTo20(targetBedtime);
+            if (rel < minRel) minRel = rel;
+            if (rel > maxRel) maxRel = rel;
+        }
+        if (targetWake >= 0) {
+            int rel = relativeTo20(targetWake);
+            if (rel < minRel) minRel = rel;
+            if (rel > maxRel) maxRel = rel;
+        }
         int span = Math.max(1, maxRel - minRel);
 
         List<Integer> ticks = new ArrayList<Integer>();
@@ -142,6 +166,10 @@ public class SleepScheduleView extends View {
                 minRel, maxRel, dotRadius);
         drawSeries(canvas, wake, WAKE_COLOR, left, slot, bottom, plotH,
                 minRel, maxRel, dotRadius);
+        drawTargetLine(canvas, targetBedtime, bedColor, left, right, bottom, plotH,
+                minRel, maxRel);
+        drawTargetLine(canvas, targetWake, WAKE_COLOR, left, right, bottom, plotH,
+                minRel, maxRel);
 
         int step = Math.max(1, (int) Math.ceil(n / 6.0));
         text.setColor(TEXT_COLOR);
@@ -178,6 +206,27 @@ public class SleepScheduleView extends View {
             prevY = cy;
             hasPrev = true;
         }
+    }
+
+    private void drawTargetLine(Canvas canvas, int targetMinute, int color,
+                                float left, float right, float bottom, float plotH,
+                                int minRel, int maxRel) {
+        if (targetMinute < 0 || targetMinute >= 1440) return;
+        int rel = relativeTo20(targetMinute);
+        if (rel < minRel || rel > maxRel) return;
+        float y = bottom - plotH * (rel - minRel) / Math.max(1, maxRel - minRel);
+        targetPaint.setColor(color);
+        targetPaint.setAlpha(185);
+        canvas.drawLine(left, y, right, y, targetPaint);
+        text.setColor(color);
+        text.setTextSize(sp(9));
+        String s = "цель " + clockLabel(targetMinute);
+        float tw = text.measureText(s);
+        float ty = y - dp(3);
+        if (ty < dp(30)) ty = y + sp(10);
+        canvas.drawText(s, right - tw, ty, text);
+        text.setColor(TEXT_COLOR);
+        text.setTextSize(sp(9));
     }
 
     private void drawLegend(Canvas canvas) {

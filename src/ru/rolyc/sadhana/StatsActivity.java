@@ -2,6 +2,7 @@ package ru.rolyc.sadhana;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.View;
@@ -77,6 +78,8 @@ public class StatsActivity extends Activity {
         int targetRounds = StatsPrefs.targetRounds(this);
         int targetSleepMin = StatsPrefs.targetSleepMin(this);
         int targetReadingMin = StatsPrefs.targetReadingMin(this);
+        int targetBedtime = StatsPrefs.targetBedtimeMinute(this);
+        int targetWake = StatsPrefs.targetWakeMinute(this);
 
         chartRounds.setData(d.rounds, d.labels, d.present, targetRounds,
                 "Круги джапы", "");
@@ -95,6 +98,7 @@ public class StatsActivity extends Activity {
         chartSleep.setBarColor(0xFF5B4A8B);
         chartSleep.setDurationFormat(true);
         chartSleepSchedule.setBedColor(ThemeManager.primaryColor(this));
+        chartSleepSchedule.setTargets(targetBedtime, targetWake);
         chartSleepSchedule.setData(d.bedtimeMinute, d.wakeMinute, d.labels, "Режим сна");
 
         highlightPeriodButtons();
@@ -136,14 +140,47 @@ public class StatsActivity extends Activity {
         final EditText inHours = (EditText) content.findViewById(R.id.inTargetSleepHours);
         final EditText inMinutes = (EditText) content.findViewById(R.id.inTargetSleepMinutes);
         final EditText inReadMin = (EditText) content.findViewById(R.id.inTargetReadingMin);
+        final Button btnTargetBedtime = (Button) content.findViewById(R.id.btnTargetBedtime);
+        final Button btnTargetWake = (Button) content.findViewById(R.id.btnTargetWake);
 
         int rounds = StatsPrefs.targetRounds(this);
         int sleepMin = StatsPrefs.targetSleepMin(this);
         int readingMin = StatsPrefs.targetReadingMin(this);
+        final int[] targetTimes = {
+                StatsPrefs.targetBedtimeMinute(this),
+                StatsPrefs.targetWakeMinute(this)
+        };
         inRounds.setText(String.valueOf(rounds));
         inHours.setText(String.valueOf(sleepMin / 60));
         inMinutes.setText(String.valueOf(sleepMin % 60));
         inReadMin.setText(String.valueOf(readingMin));
+        btnTargetBedtime.setText("Отбой: " + clockLabel(targetTimes[0]));
+        btnTargetWake.setText("Подъём: " + clockLabel(targetTimes[1]));
+
+        btnTargetBedtime.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new TimePickerDialog(StatsActivity.this, new TimePickerDialog.OnTimeSetListener() {
+                    @Override
+                    public void onTimeSet(android.widget.TimePicker view, int hourOfDay, int minuteOfHour) {
+                        targetTimes[0] = hourOfDay * 60 + minuteOfHour;
+                        btnTargetBedtime.setText("Отбой: " + clockLabel(targetTimes[0]));
+                    }
+                }, targetTimes[0] / 60, targetTimes[0] % 60, true).show();
+            }
+        });
+        btnTargetWake.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new TimePickerDialog(StatsActivity.this, new TimePickerDialog.OnTimeSetListener() {
+                    @Override
+                    public void onTimeSet(android.widget.TimePicker view, int hourOfDay, int minuteOfHour) {
+                        targetTimes[1] = hourOfDay * 60 + minuteOfHour;
+                        btnTargetWake.setText("Подъём: " + clockLabel(targetTimes[1]));
+                    }
+                }, targetTimes[1] / 60, targetTimes[1] % 60, true).show();
+            }
+        });
 
         new AlertDialog.Builder(this)
                 .setTitle("Цели")
@@ -159,7 +196,10 @@ public class StatsActivity extends Activity {
                         int newSleep = ChartTargets.sleepMinutes(hours, minutes);
                         int newReading = ChartTargets.readingMinutes(
                                 Num.parse(inReadMin.getText().toString()));
-                        StatsPrefs.saveTargets(StatsActivity.this, newRounds, newSleep, newReading);
+                        int newBedtime = ChartTargets.bedtimeMinute(targetTimes[0]);
+                        int newWake = ChartTargets.wakeMinute(targetTimes[1]);
+                        StatsPrefs.saveTargets(StatsActivity.this, newRounds, newSleep, newReading,
+                                newBedtime, newWake);
                         render();
                     }
                 })

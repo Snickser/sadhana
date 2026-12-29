@@ -11,6 +11,7 @@ public class ChartTargetsTest {
         rounds();
         sleep();
         reading();
+        sleepScheduleTargets();
 
         System.out.println("\n=== passed: " + passed + ", failed: " + failed + " ===");
         if (failed > 0) System.exit(1);
@@ -44,6 +45,19 @@ public class ChartTargetsTest {
         check("90 минут", ChartTargets.readingMinutes(90) == 90);
         check("пустое чтение → 120", ChartTargets.readingMinutes(0) == 120);
         check("слишком долгое чтение → 1440", ChartTargets.readingMinutes(5000) == 1440);
+    }
+
+    static void sleepScheduleTargets() {
+        check("отбой по умолчанию 22:00", ChartTargets.DEFAULT_BEDTIME_MINUTE == 1320);
+        check("подъём по умолчанию 05:00", ChartTargets.DEFAULT_WAKE_MINUTE == 300);
+        check("отбой 23:30", ChartTargets.bedtimeMinute(23 * 60 + 30) == 1410);
+        check("отбой 00:00 допустим", ChartTargets.bedtimeMinute(0) == 0);
+        check("отбой вне суток → 22:00", ChartTargets.bedtimeMinute(1440) == 1320
+                && ChartTargets.bedtimeMinute(-1) == 1320);
+        check("подъём 06:15", ChartTargets.wakeMinute(6 * 60 + 15) == 375);
+        check("подъём 00:00 допустим", ChartTargets.wakeMinute(0) == 0);
+        check("подъём вне суток → 05:00", ChartTargets.wakeMinute(1500) == 300
+                && ChartTargets.wakeMinute(-5) == 300);
     }
 
     static void check(String name, boolean ok) {
