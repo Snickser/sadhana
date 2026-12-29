@@ -267,6 +267,12 @@ public class MainActivity extends Activity {
             new AlertDialog.Builder(this)
                     .setTitle(R.string.update_title)
                     .setMessage("Обновлений нет: установлена последняя версия " + current + ".")
+                    .setNeutralButton("GitHub", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            openUrl("https://github.com/Snickser/sadhana");
+                        }
+                    })
                     .setPositiveButton("ОК", null)
                     .show();
         }
