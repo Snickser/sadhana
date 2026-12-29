@@ -4,7 +4,7 @@ package ru.rolyc.sadhana;
 public final class ChartTargets {
 
     public static final int DEFAULT_ROUNDS = 16;
-    public static final int DEFAULT_SLEEP_MINUTES = 6 * 60;
+    public static final int DEFAULT_SLEEP_MINUTES = 7 * 60;
     public static final int DEFAULT_READING_MINUTES = 2 * 60;
     public static final int DEFAULT_BEDTIME_MINUTE = 22 * 60;
     public static final int DEFAULT_WAKE_MINUTE = 5 * 60;
@@ -42,5 +42,12 @@ public final class ChartTargets {
     /** Время подъёма для пунктира на графике режима сна; вне суток → значение по умолчанию. */
     public static int wakeMinute(int value) {
         return (value >= 0 && value < 1440) ? value : DEFAULT_WAKE_MINUTE;
+    }
+
+    /** Цель сна в минутах, вычисленная из времени отбоя и подъёма. */
+    public static int sleepMinutesForTargets(int bedtimeMinute, int wakeMinute) {
+        int b = bedtimeMinute(bedtimeMinute);
+        int w = wakeMinute(wakeMinute);
+        return sleepMinutes(Report.sleepDurationMinutes(b, w));
     }
 }

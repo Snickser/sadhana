@@ -8,7 +8,6 @@ public final class StatsPrefs {
 
     private static final String NAME = "sadhana_settings";
     private static final String KEY_TARGET_ROUNDS = "stats_target_rounds";
-    private static final String KEY_TARGET_SLEEP_MIN = "stats_target_sleep_min";
     private static final String KEY_TARGET_READING_MIN = "stats_target_reading_min";
     private static final String KEY_TARGET_BEDTIME_MIN = "stats_target_bedtime_min";
     private static final String KEY_TARGET_WAKE_MIN = "stats_target_wake_min";
@@ -26,8 +25,8 @@ public final class StatsPrefs {
     }
 
     public static int targetSleepMin(Context ctx) {
-        return ChartTargets.sleepMinutes(prefs(ctx).getInt(
-                KEY_TARGET_SLEEP_MIN, ChartTargets.DEFAULT_SLEEP_MINUTES));
+        return ChartTargets.sleepMinutesForTargets(
+                targetBedtimeMinute(ctx), targetWakeMinute(ctx));
     }
 
     public static int targetReadingMin(Context ctx) {
@@ -45,11 +44,10 @@ public final class StatsPrefs {
                 KEY_TARGET_WAKE_MIN, ChartTargets.DEFAULT_WAKE_MINUTE));
     }
 
-    public static void saveTargets(Context ctx, int rounds, int sleepMin, int readingMin,
+    public static void saveTargets(Context ctx, int rounds, int readingMin,
                                    int bedtimeMinute, int wakeMinute) {
         prefs(ctx).edit()
                 .putInt(KEY_TARGET_ROUNDS, ChartTargets.rounds(rounds))
-                .putInt(KEY_TARGET_SLEEP_MIN, ChartTargets.sleepMinutes(sleepMin))
                 .putInt(KEY_TARGET_READING_MIN, ChartTargets.readingMinutes(readingMin))
                 .putInt(KEY_TARGET_BEDTIME_MIN, ChartTargets.bedtimeMinute(bedtimeMinute))
                 .putInt(KEY_TARGET_WAKE_MIN, ChartTargets.wakeMinute(wakeMinute))

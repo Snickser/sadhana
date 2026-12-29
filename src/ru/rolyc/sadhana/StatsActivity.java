@@ -137,25 +137,22 @@ public class StatsActivity extends Activity {
     private void showTargetsDialog() {
         View content = getLayoutInflater().inflate(R.layout.dialog_chart_targets, null);
         final EditText inRounds = (EditText) content.findViewById(R.id.inTargetRounds);
-        final EditText inHours = (EditText) content.findViewById(R.id.inTargetSleepHours);
-        final EditText inMinutes = (EditText) content.findViewById(R.id.inTargetSleepMinutes);
         final EditText inReadMin = (EditText) content.findViewById(R.id.inTargetReadingMin);
         final Button btnTargetBedtime = (Button) content.findViewById(R.id.btnTargetBedtime);
         final Button btnTargetWake = (Button) content.findViewById(R.id.btnTargetWake);
+        final TextView tvSleep = (TextView) content.findViewById(R.id.tvTargetSleepComputed);
 
         int rounds = StatsPrefs.targetRounds(this);
-        int sleepMin = StatsPrefs.targetSleepMin(this);
         int readingMin = StatsPrefs.targetReadingMin(this);
         final int[] targetTimes = {
                 StatsPrefs.targetBedtimeMinute(this),
                 StatsPrefs.targetWakeMinute(this)
         };
         inRounds.setText(String.valueOf(rounds));
-        inHours.setText(String.valueOf(sleepMin / 60));
-        inMinutes.setText(String.valueOf(sleepMin % 60));
         inReadMin.setText(String.valueOf(readingMin));
         btnTargetBedtime.setText("Отбой: " + clockLabel(targetTimes[0]));
         btnTargetWake.setText("Подъём: " + clockLabel(targetTimes[1]));
+        updateTargetSleepLabel(tvSleep, targetTimes);
 
         btnTargetBedtime.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -165,6 +162,7 @@ public class StatsActivity extends Activity {
                     public void onTimeSet(android.widget.TimePicker view, int hourOfDay, int minuteOfHour) {
                         targetTimes[0] = hourOfDay * 60 + minuteOfHour;
                         btnTargetBedtime.setText("Отбой: " + clockLabel(targetTimes[0]));
+                        updateTargetSleepLabel(tvSleep, targetTimes);
                     }
                 }, targetTimes[0] / 60, targetTimes[0] % 60, true).show();
             }
@@ -177,6 +175,7 @@ public class StatsActivity extends Activity {
                     public void onTimeSet(android.widget.TimePicker view, int hourOfDay, int minuteOfHour) {
                         targetTimes[1] = hourOfDay * 60 + minuteOfHour;
                         btnTargetWake.setText("Подъём: " + clockLabel(targetTimes[1]));
+                        updateTargetSleepLabel(tvSleep, targetTimes);
                     }
                 }, targetTimes[1] / 60, targetTimes[1] % 60, true).show();
             }
@@ -191,19 +190,22 @@ public class StatsActivity extends Activity {
                     public void onClick(DialogInterface dialog, int which) {
                         int newRounds = ChartTargets.rounds(
                                 Num.parse(inRounds.getText().toString()));
-                        int hours = Num.clamp(Num.parse(inHours.getText().toString()), 0, 24);
-                        int minutes = Num.clamp(Num.parse(inMinutes.getText().toString()), 0, 59);
-                        int newSleep = ChartTargets.sleepMinutes(hours, minutes);
                         int newReading = ChartTargets.readingMinutes(
                                 Num.parse(inReadMin.getText().toString()));
                         int newBedtime = ChartTargets.bedtimeMinute(targetTimes[0]);
                         int newWake = ChartTargets.wakeMinute(targetTimes[1]);
-                        StatsPrefs.saveTargets(StatsActivity.this, newRounds, newSleep, newReading,
+                        StatsPrefs.saveTargets(StatsActivity.this, newRounds, newReading,
                                 newBedtime, newWake);
                         render();
                     }
                 })
                 .show();
+    }
+
+    private void updateTargetSleepLabel(TextView tv, int[] targetTimes) {
+        if (tv == null) return;
+        int sleepMin = ChartTargets.sleepMinutesForTargets(targetTimes[0], targetTimes[1]);
+        tv.setText("Цель сна: " + formatDuration(sleepMin));
     }
 
     private String formatDuration(int totalMinutes) {
