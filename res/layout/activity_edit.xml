@@ -203,6 +203,57 @@
                 android:textColor="@color/ink_soft" />
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="6dp">
+
+            <Button
+                android:id="@+id/btnJapaStart"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Начало: —"
+                android:textSize="14sp"
+                android:background="@drawable/btn_gold"
+                android:textColor="@color/maroon" />
+
+            <Button
+                android:id="@+id/btnJapaEnd"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginLeft="8dp"
+                android:text="Конец: —"
+                android:textSize="14sp"
+                android:background="@drawable/btn_gold"
+                android:textColor="@color/maroon" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/japaDuration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="Время джапы: —"
+            android:textColor="@color/ink_soft"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnClearJapa"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="2dp"
+            android:text="Очистить время джапы"
+            android:textSize="12sp"
+            android:backgroundTint="@color/gold_pale"
+            android:textColor="@color/ink_soft"
+            android:visibility="gone" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

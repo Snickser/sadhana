@@ -15,6 +15,21 @@ public class Report {
     public boolean sleepEarly = false;   // отбой до 22:00
     public int bedtimeMinute = -1;       // отбой в этот календарный день; -1 — не задан
     public int wakeMinute = -1;          // подъём в этот календарный день; -1 — не задан
+    public int japaStartMinute = -1;     // начало джапы, минуты от полуночи; -1 — не задано
+    public int japaEndMinute = -1;       // конец джапы, минуты от полуночи; -1 — не задано
+
+    /**
+     * Длительность джапы между началом и концом.
+     * Если конец раньше начала, считается переход через полночь.
+     * -1, если время не задано; 0, если начало и конец совпали.
+     */
+    public static int japaDurationMinutes(int startMinute, int endMinute) {
+        if (startMinute < 0 || startMinute >= 1440
+                || endMinute < 0 || endMinute >= 1440) return -1;
+        int d = endMinute - startMinute;
+        if (d < 0) d += 1440;
+        return d;
+    }
 
     /**
      * Длительность сна по фактическому переходу между днями:
@@ -66,6 +81,8 @@ public class Report {
         r.sleepEarly = sleepEarly;
         r.bedtimeMinute = bedtimeMinute;
         r.wakeMinute = wakeMinute;
+        r.japaStartMinute = japaStartMinute;
+        r.japaEndMinute = japaEndMinute;
         r.mangalaArati = mangalaArati;
         r.lecture = lecture;
         r.prasadam = prasadam;

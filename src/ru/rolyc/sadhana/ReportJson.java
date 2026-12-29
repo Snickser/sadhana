@@ -45,6 +45,8 @@ public final class ReportJson {
             sb.append("      \"sleep_early\": ").append(r.sleepEarly).append(",\n");
             sb.append("      \"bedtime_minute\": ").append(r.bedtimeMinute).append(",\n");
             sb.append("      \"wake_minute\": ").append(r.wakeMinute).append(",\n");
+            sb.append("      \"japa_start_minute\": ").append(r.japaStartMinute).append(",\n");
+            sb.append("      \"japa_end_minute\": ").append(r.japaEndMinute).append(",\n");
             sb.append("      \"mangala_arati\": ").append(r.mangalaArati).append(",\n");
             sb.append("      \"lecture\": ").append(r.lecture).append(",\n");
             sb.append("      \"prasadam\": ").append(r.prasadam).append(",\n");
@@ -123,6 +125,10 @@ public final class ReportJson {
         r.wakeMinute = intOf(m, "wake_minute", intOf(m, "wakeMinute", -1));
         if (r.bedtimeMinute < 0 || r.bedtimeMinute >= 1440) r.bedtimeMinute = -1;
         if (r.wakeMinute < 0 || r.wakeMinute >= 1440) r.wakeMinute = -1;
+        r.japaStartMinute = intOf(m, "japa_start_minute", intOf(m, "japaStartMinute", -1));
+        r.japaEndMinute = intOf(m, "japa_end_minute", intOf(m, "japaEndMinute", -1));
+        if (r.japaStartMinute < 0 || r.japaStartMinute >= 1440) r.japaStartMinute = -1;
+        if (r.japaEndMinute < 0 || r.japaEndMinute >= 1440) r.japaEndMinute = -1;
         boolean hasBedtime = m.containsKey("bedtime_minute") || m.containsKey("bedtimeMinute");
         boolean hasWake = m.containsKey("wake_minute") || m.containsKey("wakeMinute");
         if (hasBedtime || hasWake) {

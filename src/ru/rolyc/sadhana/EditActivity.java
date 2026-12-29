@@ -35,7 +35,11 @@ public class EditActivity extends Activity {
     private EditText inNotes;
     private Button btnBedtime;
     private Button btnWakeTime;
+    private Button btnJapaStart;
+    private Button btnJapaEnd;
+    private Button btnClearJapa;
     private TextView sleepDuration;
+    private TextView japaDuration;
     private CheckBox cbArati;
     private CheckBox cbLecture;
     private CheckBox cbPrasadam;
@@ -60,6 +64,8 @@ public class EditActivity extends Activity {
             editingExisting = savedInstanceState.getBoolean("editingExisting");
             bedtimeMinute = savedInstanceState.getInt("bedtimeMinute", -1);
             wakeMinute = savedInstanceState.getInt("wakeMinute", -1);
+            japaStartMinute = savedInstanceState.getInt("japaStartMinute", -1);
+            japaEndMinute = savedInstanceState.getInt("japaEndMinute", -1);
             legacySleepEarly = savedInstanceState.getBoolean("legacySleepEarly", false);
             legacyWakeEarly = savedInstanceState.getBoolean("legacyWakeEarly", false);
         } else {
@@ -70,6 +76,24 @@ public class EditActivity extends Activity {
         inRounds = (EditText) findViewById(R.id.inRounds);
         inReading = (EditText) findViewById(R.id.inReading);
         wireReadingButtons();
+        btnJapaStart = (Button) findViewById(R.id.btnJapaStart);
+        btnJapaEnd = (Button) findViewById(R.id.btnJapaEnd);
+        japaDuration = (TextView) findViewById(R.id.japaDuration);
+        btnClearJapa = (Button) findViewById(R.id.btnClearJapa);
+        btnJapaStart.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickJapaTime(true); }
+        });
+        btnJapaEnd.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickJapaTime(false); }
+        });
+        btnClearJapa.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                japaStartMinute = -1;
+                japaEndMinute = -1;
+                renderJapa();
+            }
+        });
+        renderJapa();
         inService = (EditText) findViewById(R.id.inService);
         inNotes = (EditText) findViewById(R.id.inNotes);
         btnBedtime = (Button) findViewById(R.id.btnBedtime);
@@ -148,6 +172,8 @@ public class EditActivity extends Activity {
         out.putBoolean("editingExisting", editingExisting);
         out.putInt("bedtimeMinute", bedtimeMinute);
         out.putInt("wakeMinute", wakeMinute);
+        out.putInt("japaStartMinute", japaStartMinute);
+        out.putInt("japaEndMinute", japaEndMinute);
         out.putBoolean("legacySleepEarly", legacySleepEarly);
         out.putBoolean("legacyWakeEarly", legacyWakeEarly);
     }
@@ -155,6 +181,8 @@ public class EditActivity extends Activity {
     private boolean editingExisting;
     private int bedtimeMinute = -1;
     private int wakeMinute = -1;
+    private int japaStartMinute = -1;
+    private int japaEndMinute = -1;
     private boolean legacySleepEarly;
     private boolean legacyWakeEarly;
 
@@ -247,6 +275,9 @@ public class EditActivity extends Activity {
                 legacySleepEarly = false;
                 legacyWakeEarly = false;
                 renderSleep();
+                japaStartMinute = -1;
+                japaEndMinute = -1;
+                renderJapa();
                 if (prev.rounds <= 0) inRounds.setText(String.valueOf(Report.TARGET_ROUNDS));
                 Toast.makeText(this, "Поля заполнены из отчёта за " + shortDate(prev.date),
                         Toast.LENGTH_LONG).show();
@@ -256,6 +287,9 @@ public class EditActivity extends Activity {
                 legacySleepEarly = false;
                 legacyWakeEarly = false;
                 renderSleep();
+                japaStartMinute = -1;
+                japaEndMinute = -1;
+                renderJapa();
                 // Самый первый отчёт: подставляем цель по кругам, чтобы «пусто» не значило 0.
                 inRounds.setText(String.valueOf(Report.TARGET_ROUNDS));
                 inReading.setText("60");
@@ -277,9 +311,12 @@ public class EditActivity extends Activity {
         inReading.setText(Num.field(r.readingMin));
         bedtimeMinute = r.bedtimeMinute;
         wakeMinute = r.wakeMinute;
+        japaStartMinute = r.japaStartMinute;
+        japaEndMinute = r.japaEndMinute;
         legacySleepEarly = r.sleepEarly && bedtimeMinute < 0;
         legacyWakeEarly = r.wakeEarly && wakeMinute < 0;
         renderSleep();
+        renderJapa();
         cbArati.setChecked(r.mangalaArati);
         cbLecture.setChecked(r.lecture);
         cbPrasadam.setChecked(r.prasadam);
@@ -313,6 +350,51 @@ public class EditActivity extends Activity {
                 renderSleep();
             }
         }, hour, minute, true).show();
+    }
+
+    private void pickJapaTime(final boolean start) {
+        int current = start ? japaStartMinute : japaEndMinute;
+        int hour, minute;
+        if (current >= 0) {
+            hour = current / 60;
+            minute = current % 60;
+        } else if (start) {
+            hour = 5;
+            minute = 0;
+        } else if (japaStartMinute >= 0) {
+            int suggested = (japaStartMinute + 90) % 1440;
+            hour = suggested / 60;
+            minute = suggested % 60;
+        } else {
+            hour = 6;
+            minute = 30;
+        }
+        new TimePickerDialog(this, new TimePickerDialog.OnTimeSetListener() {
+            @Override public void onTimeSet(android.widget.TimePicker view, int hourOfDay, int minuteOfHour) {
+                int value = hourOfDay * 60 + minuteOfHour;
+                if (start) japaStartMinute = value;
+                else japaEndMinute = value;
+                renderJapa();
+            }
+        }, hour, minute, true).show();
+    }
+
+    private void renderJapa() {
+        if (btnJapaStart == null || btnJapaEnd == null || japaDuration == null) return;
+        btnJapaStart.setText("Начало: " + (japaStartMinute < 0 ? "—" : timeLabel(japaStartMinute)));
+        btnJapaEnd.setText("Конец: " + (japaEndMinute < 0 ? "—" : timeLabel(japaEndMinute)));
+        int duration = Report.japaDurationMinutes(japaStartMinute, japaEndMinute);
+        if (duration <= 0) japaDuration.setText("Время джапы: —");
+        else japaDuration.setText("Время джапы: " + japaSpanLabel(duration));
+        if (btnClearJapa != null) {
+            btnClearJapa.setVisibility(japaStartMinute >= 0 || japaEndMinute >= 0
+                    ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private String japaSpanLabel(int totalMinutes) {
+        if (totalMinutes < 60) return totalMinutes + " мин";
+        return (totalMinutes / 60) + " ч " + String.format(Locale.US, "%02d", totalMinutes % 60) + " мин";
     }
 
     private void renderSleep() {
@@ -409,6 +491,8 @@ public class EditActivity extends Activity {
         r.readingMin = Num.minutes(inReading.getText().toString());
         r.bedtimeMinute = bedtimeMinute;
         r.wakeMinute = wakeMinute;
+        r.japaStartMinute = japaStartMinute;
+        r.japaEndMinute = japaEndMinute;
         r.wakeEarly = wakeMinute >= 0 && wakeMinute <= 300;
         r.sleepEarly = bedtimeMinute >= 0 && bedtimeMinute <= 1320;
         if (legacyWakeEarly) r.wakeEarly = true;

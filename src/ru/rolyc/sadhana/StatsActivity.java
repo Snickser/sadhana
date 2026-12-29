@@ -19,6 +19,7 @@ public class StatsActivity extends Activity {
     private ReportsDb db;
     private TextView summary;
     private BarChartView chartRounds;
+    private BarChartView chartJapaTime;
     private BarChartView chartPoints;
     private BarChartView chartReading;
     private BarChartView chartSleep;
@@ -33,6 +34,7 @@ public class StatsActivity extends Activity {
         db = new ReportsDb(this);
         summary = (TextView) findViewById(R.id.statsSummary);
         chartRounds = (BarChartView) findViewById(R.id.chartRounds);
+        chartJapaTime = (BarChartView) findViewById(R.id.chartJapaTime);
         chartPoints = (BarChartView) findViewById(R.id.chartPoints);
         chartReading = (BarChartView) findViewById(R.id.chartReading);
         chartSleep = (BarChartView) findViewById(R.id.chartSleep);
@@ -79,6 +81,9 @@ public class StatsActivity extends Activity {
         chartRounds.setData(d.rounds, d.labels, d.present, targetRounds,
                 "Круги джапы", "");
         chartRounds.setBarColor(ThemeManager.primaryColor(this));
+        chartJapaTime.setData(d.japaMin, d.labels, d.present, 0,
+                "Время джапы", "мин");
+        chartJapaTime.setBarColor(0xFFA65E2E);
         chartPoints.setData(d.points, d.labels, d.present, 6,
                 "Регулярные пункты", "из 6");
         chartReading.setData(d.readingMin, d.labels, d.present, targetReadingMin,
@@ -117,6 +122,10 @@ public class StatsActivity extends Activity {
             sb.append("\nРежим сна:");
             if (d.avgBedtimeMinute >= 0) sb.append(" отбой ").append(clockLabel(d.avgBedtimeMinute));
             if (d.avgWakeMinute >= 0) sb.append(" · подъём ").append(clockLabel(d.avgWakeMinute));
+        }
+        if (d.japaDays > 0) {
+            sb.append("\nСреднее время джапы: ").append(formatDuration(d.avgJapaMin))
+                    .append(" · дней ").append(d.japaDays);
         }
         summary.setText(sb.toString());
     }
@@ -158,6 +167,7 @@ public class StatsActivity extends Activity {
     }
 
     private String formatDuration(int totalMinutes) {
+        if (totalMinutes < 60) return totalMinutes + " мин";
         return (totalMinutes / 60) + " ч "
                 + String.format(java.util.Locale.US, "%02d", totalMinutes % 60) + " мин";
     }

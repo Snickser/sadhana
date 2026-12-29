@@ -135,6 +135,13 @@
                 android:background="@drawable/card_bg" />
 
             <ru.rolyc.sadhana.BarChartView
+                android:id="@+id/chartJapaTime"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_bg" />
+
+            <ru.rolyc.sadhana.BarChartView
                 android:id="@+id/chartPoints"
                 android:layout_width="match_parent"
                 android:layout_height="180dp"

@@ -13,6 +13,7 @@ public class ReportJsonTest {
 
     public static void main(String[] args) {
         testRoundTrip();
+        testJapaTimes();
         testBareArray();
         testSingleObject();
         testForeignApp();
@@ -37,6 +38,8 @@ public class ReportJsonTest {
         in.add(report("2026-11-21", 0, 120, false, false, false, false, false, "кафе \"Гаура\"", "цитата: «ШБ 1.2.6»"));
         in.get(0).bedtimeMinute = 22 * 60 + 30;
         in.get(0).wakeMinute = 6 * 60;
+        in.get(0).japaStartMinute = 5 * 60 + 15;
+        in.get(0).japaEndMinute = 7 * 60;
         in.get(1).bedtimeMinute = 21 * 60;
 
         String json = ReportJson.toJson(in, 1732300000000L);
@@ -51,10 +54,27 @@ public class ReportJsonTest {
             check("roundtrip reading #" + i, a.readingMin == b.readingMin);
             check("roundtrip flags #" + i, a.mangalaArati == b.mangalaArati && a.lecture == b.lecture && a.prasadam == b.prasadam && a.serviceDone == b.serviceDone);
             check("roundtrip sleep times #" + i, a.bedtimeMinute == b.bedtimeMinute && a.wakeMinute == b.wakeMinute);
+            check("roundtrip japa times #" + i, a.japaStartMinute == b.japaStartMinute && a.japaEndMinute == b.japaEndMinute);
             check("roundtrip service #" + i, a.service.equals(b.service));
             check("roundtrip notes #" + i, a.notes.equals(b.notes));
             check("roundtrip updated #" + i, a.updatedAt == b.updatedAt);
         }
+    }
+
+    static void testJapaTimes() {
+        check("japa duration 90", Report.japaDurationMinutes(5 * 60, 6 * 60 + 30) == 90);
+        check("japa overnight 30", Report.japaDurationMinutes(23 * 60 + 50, 20) == 30);
+        check("japa unset", Report.japaDurationMinutes(-1, 420) == -1
+                && Report.japaDurationMinutes(300, -1) == -1);
+        check("japa same times = 0", Report.japaDurationMinutes(300, 300) == 0);
+        Report camel = ReportJson.fromJson("{\"date\":\"2026-01-05\",\"japaStartMinute\":305,"
+                + "\"japaEndMinute\":420}").get(0);
+        check("japa camelCase import", camel.japaStartMinute == 305 && camel.japaEndMinute == 420);
+        Report invalid = ReportJson.fromJson("{\"date\":\"2026-01-06\",\"japa_start_minute\":1440,"
+                + "\"japa_end_minute\":-5}").get(0);
+        check("japa invalid ignored", invalid.japaStartMinute == -1 && invalid.japaEndMinute == -1);
+        Report old = ReportJson.fromJson("{\"date\":\"2026-01-07\"}").get(0);
+        check("japa missing defaults", old.japaStartMinute == -1 && old.japaEndMinute == -1);
     }
 
     static void testBareArray() {

@@ -27,6 +27,9 @@ public final class StatsData {
     public final int[] sleepMin;       // сон, минут; 0 — нет данных
     public final int[] bedtimeMinute;  // отбой, минуты от полуночи; -1 — нет данных
     public final int[] wakeMinute;     // подъём, минуты от полуночи; -1 — нет данных
+    public final int[] japaStartMinute; // начало джапы, минуты от полуночи; -1 — нет данных
+    public final int[] japaEndMinute;   // конец джапы, минуты от полуночи; -1 — нет данных
+    public final int[] japaMin;         // длительность джапы, минут; 0 — нет данных
 
     public final int days;             // длина периода
     public final int daysFilled;       // сколько дней с отчётом
@@ -39,10 +42,13 @@ public final class StatsData {
     public final int avgSleepMin;       // средняя длительность сна, минут; 0 — нет данных
     public final int avgBedtimeMinute;  // средний отбой, минуты от полуночи; -1 — нет данных
     public final int avgWakeMinute;     // средний подъём, минуты от полуночи; -1 — нет данных
+    public final int japaDays;          // сколько дней с рассчитанным временем джапы
+    public final int avgJapaMin;        // средняя длительность джапы, минут; 0 — нет данных
 
     private StatsData(int days, String[] labels, String[] isoDates, int[] rounds,
                       int[] readingMin, int[] points, boolean[] present,
-                      int[] sleepMin, int[] bedtimeMinute, int[] wakeMinute) {
+                      int[] sleepMin, int[] bedtimeMinute, int[] wakeMinute,
+                      int[] japaStartMinute, int[] japaEndMinute, int[] japaMin) {
         this.days = days;
         this.labels = labels;
         this.isoDates = isoDates;
@@ -53,6 +59,9 @@ public final class StatsData {
         this.sleepMin = sleepMin;
         this.bedtimeMinute = bedtimeMinute;
         this.wakeMinute = wakeMinute;
+        this.japaStartMinute = japaStartMinute;
+        this.japaEndMinute = japaEndMinute;
+        this.japaMin = japaMin;
 
         int filled = 0;
         int sumRounds = 0;
@@ -91,6 +100,17 @@ public final class StatsData {
         this.avgSleepMin = sleepFilled > 0 ? Math.round((float) sumSleep / sleepFilled) : 0;
         this.avgBedtimeMinute = averageClock(bedtimeMinute);
         this.avgWakeMinute = averageClock(wakeMinute);
+
+        int japaFilled = 0;
+        int sumJapa = 0;
+        for (int i = 0; i < days; i++) {
+            if (present[i] && japaMin[i] > 0) {
+                japaFilled++;
+                sumJapa += japaMin[i];
+            }
+        }
+        this.japaDays = japaFilled;
+        this.avgJapaMin = japaFilled > 0 ? Math.round((float) sumJapa / japaFilled) : 0;
     }
 
     /** Среднее время суток; смещение от полудня корректно усредняет отбой через полночь. */
@@ -134,8 +154,13 @@ public final class StatsData {
         int[] sleepMin = new int[days];
         int[] bedtime = new int[days];
         int[] wake = new int[days];
+        int[] japaStart = new int[days];
+        int[] japaEnd = new int[days];
+        int[] japaTime = new int[days];
         Arrays.fill(bedtime, -1);
         Arrays.fill(wake, -1);
+        Arrays.fill(japaStart, -1);
+        Arrays.fill(japaEnd, -1);
 
         Calendar c = Calendar.getInstance();
         c.setTime(end);
@@ -153,6 +178,10 @@ public final class StatsData {
                 points[i] = r.checkedCount();
                 if (r.bedtimeMinute >= 0 && r.bedtimeMinute < 1440) bedtime[i] = r.bedtimeMinute;
                 if (r.wakeMinute >= 0 && r.wakeMinute < 1440) wake[i] = r.wakeMinute;
+                if (r.japaStartMinute >= 0 && r.japaStartMinute < 1440) japaStart[i] = r.japaStartMinute;
+                if (r.japaEndMinute >= 0 && r.japaEndMinute < 1440) japaEnd[i] = r.japaEndMinute;
+                int japa = Report.japaDurationMinutes(r.japaStartMinute, r.japaEndMinute);
+                if (japa > 0) japaTime[i] = japa;
 
                 // Сон за ночь, закончившуюся утром этого дня:
                 // отбой в предыдущий календарный день → подъём в текущий.
@@ -168,7 +197,7 @@ public final class StatsData {
             c.add(Calendar.DAY_OF_YEAR, 1);
         }
         return new StatsData(days, labels, isoDates, rounds, reading, points, present,
-                sleepMin, bedtime, wake);
+                sleepMin, bedtime, wake, japaStart, japaEnd, japaTime);
     }
 
     public static String todayIso() {

@@ -13,7 +13,7 @@ import java.util.List;
 public class ReportsDb extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "sadhana.db";
-    private static final int DB_VERSION = 3;
+    private static final int DB_VERSION = 4;
     public static final String TABLE = "reports";
 
     public ReportsDb(Context ctx) {
@@ -31,6 +31,8 @@ public class ReportsDb extends SQLiteOpenHelper {
                 + "sleep_early INTEGER NOT NULL DEFAULT 0,"
                 + "bedtime_minute INTEGER NOT NULL DEFAULT -1,"
                 + "wake_minute INTEGER NOT NULL DEFAULT -1,"
+                + "japa_start_minute INTEGER NOT NULL DEFAULT -1,"
+                + "japa_end_minute INTEGER NOT NULL DEFAULT -1,"
                 + "mangala_arati INTEGER NOT NULL DEFAULT 0,"
                 + "lecture INTEGER NOT NULL DEFAULT 0,"
                 + "prasadam INTEGER NOT NULL DEFAULT 0,"
@@ -50,6 +52,10 @@ public class ReportsDb extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN service_done INTEGER NOT NULL DEFAULT 0");
             // Раньше служение отмечалось только текстом — считаем такие записи выполненными.
             db.execSQL("UPDATE " + TABLE + " SET service_done = 1 WHERE TRIM(service) <> ''");
+        }
+        if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN japa_start_minute INTEGER NOT NULL DEFAULT -1");
+            db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN japa_end_minute INTEGER NOT NULL DEFAULT -1");
         }
     }
 
@@ -105,6 +111,8 @@ public class ReportsDb extends SQLiteOpenHelper {
         cv.put("sleep_early", r.sleepEarly ? 1 : 0);
         cv.put("bedtime_minute", r.bedtimeMinute);
         cv.put("wake_minute", r.wakeMinute);
+        cv.put("japa_start_minute", r.japaStartMinute);
+        cv.put("japa_end_minute", r.japaEndMinute);
         cv.put("mangala_arati", r.mangalaArati ? 1 : 0);
         cv.put("lecture", r.lecture ? 1 : 0);
         cv.put("prasadam", r.prasadam ? 1 : 0);
@@ -189,6 +197,10 @@ public class ReportsDb extends SQLiteOpenHelper {
                 ? c.getInt(c.getColumnIndexOrThrow("bedtime_minute")) : -1;
         r.wakeMinute = c.getColumnIndex("wake_minute") >= 0
                 ? c.getInt(c.getColumnIndexOrThrow("wake_minute")) : -1;
+        r.japaStartMinute = c.getColumnIndex("japa_start_minute") >= 0
+                ? c.getInt(c.getColumnIndexOrThrow("japa_start_minute")) : -1;
+        r.japaEndMinute = c.getColumnIndex("japa_end_minute") >= 0
+                ? c.getInt(c.getColumnIndexOrThrow("japa_end_minute")) : -1;
         r.mangalaArati = c.getInt(c.getColumnIndexOrThrow("mangala_arati")) != 0;
         r.lecture = c.getInt(c.getColumnIndexOrThrow("lecture")) != 0;
         r.prasadam = c.getInt(c.getColumnIndexOrThrow("prasadam")) != 0;

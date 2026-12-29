@@ -19,6 +19,7 @@ public class StatsDataTest {
         singleDay();
         sleepSeries();
         servicePoint();
+        japaSeries();
 
         System.out.println("\n=== passed: " + passed + ", failed: " + failed + " ===");
         if (failed > 0) System.exit(1);
@@ -169,6 +170,42 @@ public class StatsDataTest {
         check("служение считается регулярным пунктом", rep.checkedCount() == 1);
         rep.serviceDone = false;
         check("без служения — ноль пунктов", rep.checkedCount() == 0);
+    }
+
+    static Report withJapa(String date, int start, int end) {
+        Report rep = new Report();
+        rep.date = date;
+        rep.japaStartMinute = start;
+        rep.japaEndMinute = end;
+        return rep;
+    }
+
+    static void japaSeries() {
+        List<Report> list = new ArrayList<Report>();
+        list.add(withJapa("2026-11-20", 5 * 60, 6 * 60 + 30));      // 90 мин
+        list.add(withJapa("2026-11-21", 5 * 60 + 30, 7 * 60 + 30)); // 120 мин
+        Report missing = new Report();
+        missing.date = "2026-11-22";
+        list.add(missing);
+        list.add(withJapa("2026-11-23", 5 * 60, -1));             // только начало
+
+        StatsData d = StatsData.build(list, "2026-11-23", 4);
+        check("джапа: длительности по дням",
+                d.japaMin[0] == 90 && d.japaMin[1] == 120
+                        && d.japaMin[2] == 0 && d.japaMin[3] == 0);
+        check("джапа: начало по дням",
+                d.japaStartMinute[0] == 300 && d.japaStartMinute[1] == 330
+                        && d.japaStartMinute[2] == -1 && d.japaStartMinute[3] == 300);
+        check("джапа: конец по дням",
+                d.japaEndMinute[0] == 390 && d.japaEndMinute[1] == 450
+                        && d.japaEndMinute[2] == -1 && d.japaEndMinute[3] == -1);
+        check("джапа: дней с временем 2", d.japaDays == 2);
+        check("джапа: среднее время 105", d.avgJapaMin == 105);
+
+        StatsData empty = StatsData.build(new ArrayList<Report>(), "2026-11-23", 7);
+        check("джапа: пустой вход", empty.japaDays == 0 && empty.avgJapaMin == 0
+                && empty.japaMin[0] == 0 && empty.japaStartMinute[0] == -1
+                && empty.japaEndMinute[0] == -1);
     }
 
     static void check(String name, boolean ok) {
