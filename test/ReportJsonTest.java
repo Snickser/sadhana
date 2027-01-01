@@ -199,7 +199,8 @@ public class ReportJsonTest {
         check("sleep unset", Report.sleepDurationMinutes(-1, 6 * 60) == -1);
         check("sleep actual day transition 7h30", Report.sleepDurationMinutes(22 * 60 + 30, 6 * 60) == 450);
         check("same times next day means 24h", Report.sleepDurationMinutes(22 * 60, 22 * 60) == 1440);
-        check("bedtime 01:00 to next-day 07:00 means 30h", Report.sleepDurationMinutes(60, 7 * 60) == 1800);
+        check("bedtime 01:00 → next-day 07:00 = 6h с учётом перехода суток",
+                Report.sleepDurationMinutes(60, 7 * 60) == 360);
         Report early = ReportJson.fromJson("{\"date\":\"2026-01-02\",\"bedtime_minute\":120,"
                 + "\"wake_minute\":300}").get(0);
         check("02:00 не считается ранним отбоем при импорте", !early.sleepEarly);

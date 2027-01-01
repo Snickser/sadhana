@@ -26,8 +26,8 @@ echo "== 2/6 aapt2 link =="
   --java "$BUILD/gen" \
   --min-sdk-version 21 \
   --target-sdk-version 34 \
-  --version-code 65 \
-  --version-name 3.44 \
+  --version-code 66 \
+  --version-name 3.45 \
   --auto-add-overlay
 
 echo "== 3/6 javac =="

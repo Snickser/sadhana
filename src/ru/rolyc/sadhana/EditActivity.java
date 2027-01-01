@@ -408,15 +408,15 @@ public class EditActivity extends Activity {
                 + String.format(Locale.US, "%02d", duration % 60) + " мин");
     }
 
-    /** Сон, закончившийся утром этого дня: свой отбой после полуночи или отбой прошлого дня. */
+    /** Сон, закончившийся утром этого дня: отбой прошлого дня → подъём этого дня. */
     private int previousNightSleepMinutes() {
+        if (wakeMinute < 0) return -1;
         Calendar prev = Calendar.getInstance();
         prev.setTime(parseIso(date));
         prev.add(Calendar.DAY_OF_YEAR, -1);
         Report r = db.byDate(iso.format(prev.getTime()));
-        return Report.daySleepDurationMinutes(bedtimeMinute, wakeMinute,
-                r != null ? r.bedtimeMinute : -1,
-                r != null ? r.wakeMinute : -1);
+        if (r == null || r.bedtimeMinute < 0) return -1;
+        return Report.sleepDurationMinutes(r.bedtimeMinute, wakeMinute);
     }
 
     private String timeLabel(int minuteOfDay) {

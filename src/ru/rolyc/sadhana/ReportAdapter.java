@@ -65,11 +65,8 @@ public class ReportAdapter extends BaseAdapter {
         for (Report r : data) {
             String prevIso = previousIso(r.date);
             Report prev = byDate.get(prevIso);
-            if (r.wakeMinute >= 0) {
-                int sleep = Report.daySleepDurationMinutes(
-                        r.bedtimeMinute, r.wakeMinute,
-                        prev != null ? prev.bedtimeMinute : -1,
-                        prev != null ? prev.wakeMinute : -1);
+            if (prev != null && prev.bedtimeMinute >= 0 && r.wakeMinute >= 0) {
+                int sleep = Report.sleepDurationMinutes(prev.bedtimeMinute, r.wakeMinute);
                 if (sleep > 0) sleepByDate.put(r.date, Integer.valueOf(sleep));
             }
         }

@@ -32,34 +32,24 @@ public class Report {
     }
 
     /**
-     * Длительность сна по фактическому переходу между днями:
-     * отбой в календарный день D, подъём — в следующий день D+1.
+     * Длительность сна от отбоя до подъёма.
+     * Если подъём по времени не позже отбоя, считается переход через полночь.
      * -1, если одно из значений не задано.
      */
-    public static int sleepDurationMinutes(int bedtimeMinute, int wakeNextDayMinute) {
+    public static int sleepDurationMinutes(int bedtimeMinute, int wakeMinute) {
         if (bedtimeMinute < 0 || bedtimeMinute >= 1440
-                || wakeNextDayMinute < 0 || wakeNextDayMinute >= 1440) return -1;
-        return (1440 - bedtimeMinute) + wakeNextDayMinute;
+                || wakeMinute < 0 || wakeMinute >= 1440) return -1;
+        int d = wakeMinute - bedtimeMinute;
+        if (d <= 0) d += 1440;
+        return d;
     }
 
     /**
      * Сон, закончившийся подъёмом в этот календарный день.
-     * Если отбой текущего дня задан и он раньше сегодняшнего подъёма (например, 02:00 → 05:00),
-     * значит отбой был после полуночи, и сон считается в пределах этого же дня.
-     * Иначе берётся вечерний отбой предыдущего дня. Отбой предыдущего дня после полуночи
-     * (когда он раньше его подъёма) на следующий день уже не переносится.
+     * Отбой всегда берётся из предыдущего дня; если время отбоя позже полуночи
+     * (например, 02:00 → 05:00), переход суток учитывается в длительности.
      */
-    public static int daySleepDurationMinutes(int bedtimeMinute, int wakeMinute,
-                                              int prevBedtimeMinute, int prevWakeMinute) {
-        if (wakeMinute < 0 || wakeMinute >= 1440) return -1;
-        if (bedtimeMinute >= 0 && bedtimeMinute < 1440 && bedtimeMinute < wakeMinute) {
-            return wakeMinute - bedtimeMinute;
-        }
-        if (prevBedtimeMinute < 0 || prevBedtimeMinute >= 1440) return -1;
-        boolean prevAfterMidnight = (prevWakeMinute >= 0 && prevWakeMinute < 1440)
-                ? prevBedtimeMinute < prevWakeMinute
-                : prevBedtimeMinute < 12 * 60;
-        if (prevAfterMidnight) return -1;
+    public static int daySleepDurationMinutes(int prevBedtimeMinute, int wakeMinute) {
         return sleepDurationMinutes(prevBedtimeMinute, wakeMinute);
     }
 
