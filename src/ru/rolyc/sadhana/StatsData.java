@@ -183,14 +183,18 @@ public final class StatsData {
                 int japa = Report.japaDurationMinutes(r.japaStartMinute, r.japaEndMinute);
                 if (japa > 0) japaTime[i] = japa;
 
-                // Сон за ночь, закончившуюся утром этого дня:
-                // отбой в предыдущий календарный день → подъём в текущий.
+                // Сон, закончившийся утром этого дня:
+                // если сегодняшний отбой раньше подъёма (02:00 → 05:00) — он после полуночи,
+                // иначе отбой предыдущего календарного дня → подъём текущего.
                 Calendar prev = Calendar.getInstance();
                 prev.setTime(c.getTime());
                 prev.add(Calendar.DAY_OF_YEAR, -1);
                 Report prevReport = byDate.get(iso.format(prev.getTime()));
-                if (r.wakeMinute >= 0 && prevReport != null && prevReport.bedtimeMinute >= 0) {
-                    int sleep = Report.sleepDurationMinutes(prevReport.bedtimeMinute, r.wakeMinute);
+                if (r.wakeMinute >= 0) {
+                    int sleep = Report.daySleepDurationMinutes(
+                            r.bedtimeMinute, r.wakeMinute,
+                            prevReport != null ? prevReport.bedtimeMinute : -1,
+                            prevReport != null ? prevReport.wakeMinute : -1);
                     if (sleep > 0) sleepMin[i] = sleep;
                 }
             }

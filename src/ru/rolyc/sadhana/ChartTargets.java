@@ -48,6 +48,8 @@ public final class ChartTargets {
     public static int sleepMinutesForTargets(int bedtimeMinute, int wakeMinute) {
         int b = bedtimeMinute(bedtimeMinute);
         int w = wakeMinute(wakeMinute);
-        return sleepMinutes(Report.sleepDurationMinutes(b, w));
+        // Если отбой раньше подъёма (02:00 → 05:00), сон в пределах одних суток.
+        int duration = b < w ? w - b : Report.sleepDurationMinutes(b, w);
+        return sleepMinutes(duration);
     }
 }

@@ -132,10 +132,10 @@ public final class ReportJson {
         boolean hasBedtime = m.containsKey("bedtime_minute") || m.containsKey("bedtimeMinute");
         boolean hasWake = m.containsKey("wake_minute") || m.containsKey("wakeMinute");
         if (hasBedtime || hasWake) {
-            r.sleepEarly = r.bedtimeMinute >= 0 && r.bedtimeMinute <= 1320;
-            r.wakeEarly = r.wakeMinute >= 0 && r.wakeMinute <= 300;
+            if (r.bedtimeMinute >= 0) r.sleepEarly = Report.isEarlyBedtime(r.bedtimeMinute);
+            if (r.wakeMinute >= 0) r.wakeEarly = r.wakeMinute <= 300;
         }
-        if (r.bedtimeMinute >= 0) r.sleepEarly = r.bedtimeMinute <= 1320;
+        if (r.bedtimeMinute >= 0) r.sleepEarly = Report.isEarlyBedtime(r.bedtimeMinute);
         if (r.wakeMinute >= 0) r.wakeEarly = r.wakeMinute <= 300;
         r.mangalaArati = boolOf(m, "mangala_arati", boolOf(m, "mangalaArati", false));
         r.lecture = boolOf(m, "lecture", false);

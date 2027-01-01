@@ -18,6 +18,7 @@ public class StatsDataTest {
         emptyInput();
         singleDay();
         sleepSeries();
+        sleepAfterMidnight();
         servicePoint();
         japaSeries();
 
@@ -161,6 +162,19 @@ public class StatsDataTest {
                 && empty.avgBedtimeMinute == -1 && empty.avgWakeMinute == -1);
         check("сон: массивы без данных", empty.sleepMin[0] == 0
                 && empty.bedtimeMinute[0] == -1 && empty.wakeMinute[0] == -1);
+    }
+
+    static void sleepAfterMidnight() {
+        List<Report> list = new ArrayList<Report>();
+        list.add(withSleep("2026-11-19", 22 * 60, 6 * 60));
+        list.add(withSleep("2026-11-20", 2 * 60, 5 * 60));  // отбой после полуночи этого дня
+        list.add(withSleep("2026-11-21", -1, 5 * 60));      // отбой 02:00 прошлого дня не переносится
+        StatsData d = StatsData.build(list, "2026-11-21", 3);
+        check("сон после полуночи: 02:00 → 05:00 = 3 ч",
+                d.sleepMin[1] == 180);
+        check("сон после полуночи: прошлый 02:00 не даёт 27 ч",
+                d.sleepMin[2] == 0);
+        check("сон после полуночи: дней со сном 1", d.sleepDays == 1);
     }
 
     static void servicePoint() {

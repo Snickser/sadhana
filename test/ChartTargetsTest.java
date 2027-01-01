@@ -64,6 +64,7 @@ public class ChartTargetsTest {
     static void sleepFromSchedule() {
         check("сон 22:00–05:00 = 420", ChartTargets.sleepMinutesForTargets(22 * 60, 5 * 60) == 420);
         check("сон 23:00–06:00 = 420", ChartTargets.sleepMinutesForTargets(23 * 60, 6 * 60) == 420);
+        check("сон 02:00–05:00 = 180", ChartTargets.sleepMinutesForTargets(2 * 60, 5 * 60) == 180);
         check("сон 21:00–05:30 = 510", ChartTargets.sleepMinutesForTargets(21 * 60, 5 * 60 + 30) == 510);
         check("сон 23:50–00:20 = 30", ChartTargets.sleepMinutesForTargets(23 * 60 + 50, 20) == 30);
         check("сон из невалидных → 7 ч", ChartTargets.sleepMinutesForTargets(-1, 1440) == 420);

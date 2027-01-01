@@ -200,6 +200,12 @@ public class ReportJsonTest {
         check("sleep actual day transition 7h30", Report.sleepDurationMinutes(22 * 60 + 30, 6 * 60) == 450);
         check("same times next day means 24h", Report.sleepDurationMinutes(22 * 60, 22 * 60) == 1440);
         check("bedtime 01:00 to next-day 07:00 means 30h", Report.sleepDurationMinutes(60, 7 * 60) == 1800);
+        Report early = ReportJson.fromJson("{\"date\":\"2026-01-02\",\"bedtime_minute\":120,"
+                + "\"wake_minute\":300}").get(0);
+        check("02:00 не считается ранним отбоем при импорте", !early.sleepEarly);
+        Report earlyEvening = ReportJson.fromJson("{\"date\":\"2026-01-03\",\"bedtime_minute\":1290,"
+                + "\"wake_minute\":300}").get(0);
+        check("21:30 считается ранним отбоем при импорте", earlyEvening.sleepEarly);
         Report imported = ReportJson.fromJson("{\"date\":\"2026-01-01\",\"wake_minute\":1440}").get(0);
         check("invalid wake ignored by importer", imported.wakeMinute == -1);
     }

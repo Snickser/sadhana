@@ -408,15 +408,15 @@ public class EditActivity extends Activity {
                 + String.format(Locale.US, "%02d", duration % 60) + " мин");
     }
 
-    /** Сон, закончившийся утром текущего дня: отбой прошлого дня → подъём этого дня. */
+    /** Сон, закончившийся утром этого дня: свой отбой после полуночи или отбой прошлого дня. */
     private int previousNightSleepMinutes() {
-        if (wakeMinute < 0) return -1;
         Calendar prev = Calendar.getInstance();
         prev.setTime(parseIso(date));
         prev.add(Calendar.DAY_OF_YEAR, -1);
         Report r = db.byDate(iso.format(prev.getTime()));
-        if (r == null || r.bedtimeMinute < 0) return -1;
-        return Report.sleepDurationMinutes(r.bedtimeMinute, wakeMinute);
+        return Report.daySleepDurationMinutes(bedtimeMinute, wakeMinute,
+                r != null ? r.bedtimeMinute : -1,
+                r != null ? r.wakeMinute : -1);
     }
 
     private String timeLabel(int minuteOfDay) {
@@ -495,7 +495,7 @@ public class EditActivity extends Activity {
         r.japaStartMinute = japaStartMinute;
         r.japaEndMinute = japaEndMinute;
         r.wakeEarly = wakeMinute >= 0 && wakeMinute <= 300;
-        r.sleepEarly = bedtimeMinute >= 0 && bedtimeMinute <= 1320;
+        r.sleepEarly = Report.isEarlyBedtime(bedtimeMinute);
         if (legacyWakeEarly) r.wakeEarly = true;
         if (legacySleepEarly) r.sleepEarly = true;
         r.mangalaArati = cbArati.isChecked();

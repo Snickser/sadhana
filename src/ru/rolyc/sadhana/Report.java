@@ -41,6 +41,32 @@ public class Report {
                 || wakeNextDayMinute < 0 || wakeNextDayMinute >= 1440) return -1;
         return (1440 - bedtimeMinute) + wakeNextDayMinute;
     }
+
+    /**
+     * Сон, закончившийся подъёмом в этот календарный день.
+     * Если отбой текущего дня задан и он раньше сегодняшнего подъёма (например, 02:00 → 05:00),
+     * значит отбой был после полуночи, и сон считается в пределах этого же дня.
+     * Иначе берётся вечерний отбой предыдущего дня. Отбой предыдущего дня после полуночи
+     * (когда он раньше его подъёма) на следующий день уже не переносится.
+     */
+    public static int daySleepDurationMinutes(int bedtimeMinute, int wakeMinute,
+                                              int prevBedtimeMinute, int prevWakeMinute) {
+        if (wakeMinute < 0 || wakeMinute >= 1440) return -1;
+        if (bedtimeMinute >= 0 && bedtimeMinute < 1440 && bedtimeMinute < wakeMinute) {
+            return wakeMinute - bedtimeMinute;
+        }
+        if (prevBedtimeMinute < 0 || prevBedtimeMinute >= 1440) return -1;
+        boolean prevAfterMidnight = (prevWakeMinute >= 0 && prevWakeMinute < 1440)
+                ? prevBedtimeMinute < prevWakeMinute
+                : prevBedtimeMinute < 12 * 60;
+        if (prevAfterMidnight) return -1;
+        return sleepDurationMinutes(prevBedtimeMinute, wakeMinute);
+    }
+
+    /** Отбой до 22:00: вечернее время, а не ночные часы после полуночи. */
+    public static boolean isEarlyBedtime(int bedtimeMinute) {
+        return bedtimeMinute >= 12 * 60 && bedtimeMinute <= 22 * 60;
+    }
     public boolean mangalaArati = false; // мангала-арати
     public boolean lecture = false;      // лекция / класс
     public boolean prasadam = false;     // только прасад
