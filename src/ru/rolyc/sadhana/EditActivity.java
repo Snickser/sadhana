@@ -359,8 +359,9 @@ public class EditActivity extends Activity {
             hour = current / 60;
             minute = current % 60;
         } else if (start) {
-            hour = 5;
-            minute = 0;
+            Calendar now = Calendar.getInstance();
+            hour = now.get(Calendar.HOUR_OF_DAY);
+            minute = (now.get(Calendar.MINUTE) / 5) * 5;
         } else if (japaStartMinute >= 0) {
             int suggested = (japaStartMinute + 90) % 1440;
             hour = suggested / 60;
